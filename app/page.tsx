@@ -2,9 +2,9 @@ import { Metadata } from "next";
 import WukongExperience from "@/components/wukong/WukongExperience";
 
 export const metadata: Metadata = {
-  title: "Ishwar Soni — AI Engineer",
+  title: "Ishwar Soni — AI Engineer Intern | Portfolio",
   description:
-    "Ishwar Soni, AI Engineer — I build practical AI systems that turn complex data into useful intelligence. Applied AI, LLMs, RAG and machine learning, with experience in AI engineering and computer vision.",
+    "B.Tech Computer Science student specialising in retrieval-augmented generation, large language model applications, and computer vision. Currently interning at Cosmos Consultant, building AI features for a production product.",
 };
 
 export default function Home() {

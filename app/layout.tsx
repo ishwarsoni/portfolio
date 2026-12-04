@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bebas_Neue, Cormorant_Garamond, Inter, JetBrains_Mono } from "next/font/google";
+import { Bebas_Neue, Inter, JetBrains_Mono, Ma_Shan_Zheng, Noto_Serif_SC, Spectral } from "next/font/google";
 import "./globals.css";
 
 const bebas = Bebas_Neue({
@@ -10,10 +10,27 @@ const bebas = Bebas_Neue({
   preload: true,
 });
 
-const cormorant = Cormorant_Garamond({
+const spectral = Spectral({
   variable: "--font-serif",
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
+  preload: true,
+});
+
+const brush = Ma_Shan_Zheng({
+  variable: "--font-brush",
+  subsets: ["latin"],
+  weight: ["400"],
+  display: "swap",
+  preload: true,
+});
+
+const notoSerifSC = Noto_Serif_SC({
+  variable: "--font-cjk",
+  subsets: ["latin"],
+  weight: ["600", "900"],
   display: "swap",
   preload: true,
 });
@@ -35,8 +52,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ishwar Soni — AI Engineer | Applied AI, LLMs & RAG",
-  description: "Ishwar Soni is an AI Engineer building practical AI systems with LLMs, RAG, machine learning and data-focused engineering, currently interning at Cosmos Consultant with prior experience in computer vision and motion processing.",
+  title: "Ishwar Soni — AI Engineer Intern | Portfolio",
+  description:
+    "B.Tech Computer Science student specialising in retrieval-augmented generation, large language model applications, and computer vision. Currently interning at Cosmos Consultant, building AI features for a production product.",
   keywords: [
     "AI Engineer",
     "Applied AI",
@@ -62,22 +80,24 @@ export const metadata: Metadata = {
     type: "profile",
     locale: "en_US",
     url: "https://ishwarsoni.me",
-    siteName: "Ishwar Soni — AI Engineer",
-    title: "Ishwar Soni — AI Engineer | Applied AI, LLMs & RAG",
-    description: "AI Engineer building practical AI systems with LLMs, RAG, machine learning and data-focused engineering, currently interning at Cosmos Consultant with prior experience in computer vision and motion processing.",
+    siteName: "Ishwar Soni — AI Engineer Intern | Portfolio",
+    title: "Ishwar Soni — AI Engineer Intern | Portfolio",
+    description:
+      "B.Tech Computer Science student specialising in retrieval-augmented generation, large language model applications, and computer vision. Currently interning at Cosmos Consultant, building AI features for a production product.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Ishwar Soni — AI Engineer",
+        alt: "Ishwar Soni — AI Engineer Intern",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ishwar Soni — AI Engineer",
-    description: "AI Engineer building practical AI systems with LLMs, RAG, and machine learning, currently interning at Cosmos Consultant with prior experience in computer vision and motion processing.",
+    title: "Ishwar Soni — AI Engineer Intern | Portfolio",
+    description:
+      "B.Tech Computer Science student specialising in retrieval-augmented generation, large language model applications, and computer vision. Currently interning at Cosmos Consultant.",
     images: ["/og-image.png"],
   },
 };
@@ -95,10 +115,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${bebas.variable} ${cormorant.variable} ${inter.variable} ${jetbrainsMono.variable} dark`}>
+    <html
+      lang="en"
+      className={`${bebas.variable} ${spectral.variable} ${brush.variable} ${notoSerifSC.variable} ${inter.variable} ${jetbrainsMono.variable} dark`}
+    >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="preload" as="image" href="/hero-ink.webp" />
         <link rel="dns-prefetch" href="https://github.com" />
         <link rel="dns-prefetch" href="https://linkedin.com" />
       </head>

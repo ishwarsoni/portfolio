@@ -1,40 +1,276 @@
 "use client";
 
-import { useEffect } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { siteData } from "@/data/site";
-import { projects } from "@/data/projects";
-import { experiences } from "@/data/experience";
-import { education } from "@/data/education";
-import { certifications } from "@/data/certifications";
-import { capabilities } from "@/data/capabilities";
-import { aboutData } from "@/data/about";
 import EmberCanvas from "./EmberCanvas";
-import InkMountains from "./InkMountains";
+
+/**
+ * Homepage ported verbatim from the approved Wukong preview HTML
+ * (artifact wukong-portfolio-preview, current live version).
+ * Copy, section order, stats and links below match that preview.
+ * No monkey, no game assets — the hero artwork is the preview's own
+ * ink-landscape image (public/hero-ink.webp).
+ */
 
 const NAV_LINKS = [
   { label: "About", href: "#about" },
-  { label: "Projects", href: "#work" },
-  { label: "Skills", href: "#skills" },
-  { label: "Experience", href: "#experience" },
-  { label: "Certifications", href: "#certifications" },
+  { label: "Projects", href: "#chapters" },
+  { label: "Skills", href: "#abilities" },
+  { label: "Experience", href: "#journey" },
+  { label: "Certifications", href: "#relics" },
   { label: "Contact", href: "#contact" },
 ];
 
-function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
+const MARQUEE_ITEMS = [
+  "RAG Systems",
+  "LLM Applications",
+  "Computer Vision",
+  "Prompt Engineering",
+  "Data Pipelines",
+  "Machine Learning",
+];
+
+const STATS = [
+  { value: "4", label: "Projects Completed" },
+  { value: "2", label: "Internships" },
+  { value: "2", label: "Certifications" },
+  { value: "50+", label: "Datasets Processed" },
+];
+
+const PROJECTS = [
+  {
+    seal: "一",
+    slug: "oncolink",
+    title: "OncoLink",
+    trial: "Project 01 · RAG Platform",
+    hp: "92%",
+    oneLine:
+      "A retrieval-augmented generation platform for oncology information, with answers grounded in source documents.",
+    bullets: [
+      "Retrieval over a curated oncology knowledge base, ensuring responses are traceable to source material.",
+      "Sentence Transformers embeddings with ChromaDB as the vector store.",
+      "NVIDIA Nemotron used for the generation layer.",
+    ],
+    tags: ["RAG", "Sentence Transformers", "ChromaDB", "NVIDIA Nemotron", "Python"],
+    link: {
+      label: "View on GitHub →",
+      href: "https://github.com/ishwarsoni/oncolink-ai",
+      external: true,
+    },
+  },
+  {
+    seal: "二",
+    slug: "datacleanr",
+    title: "DataCleanr",
+    trial: "Project 02 · Data Engineering",
+    hp: "84%",
+    oneLine:
+      "A machine learning data-cleaning framework that prepares raw datasets for modelling.",
+    bullets: [
+      "Automates repetitive cleaning steps to reduce preparation time in data projects.",
+      "Tested and validated across 50+ datasets.",
+      "Designed as a reusable framework for consistent, repeatable workflows.",
+    ],
+    tags: ["Python", "Pandas", "NumPy", "Scikit-learn"],
+    link: { label: "View Project →", href: "/work/datacleanr", external: false },
+  },
+  {
+    seal: "三",
+    slug: "motion-processing",
+    title: "Motion Processing Pipeline",
+    trial: "Project 03 · Computer Vision",
+    hp: "88%",
+    oneLine: "Processing pipelines for human motion data using parametric body models.",
+    bullets: [
+      "Worked with SMPL and SMPL-H parametric body models.",
+      "Built processing workflows for the AMASS motion-capture dataset.",
+      "Developed during the Computer Vision internship at Semantic Labs.",
+    ],
+    tags: ["Computer Vision", "SMPL / SMPL-H", "AMASS", "Python"],
+    link: { label: "View Project →", href: "/work/motion-processing", external: false },
+  },
+  {
+    seal: "四",
+    slug: "tunemyemail",
+    title: "TuneMyEmail",
+    trial: "Project 04 · Product AI",
+    hp: "90%",
+    oneLine:
+      "AI-powered email features — drafting, rewriting, and assistance — integrated into a production application.",
+    bullets: [
+      "Developed AI email features in React Native / Expo at Cosmos Consultant.",
+      "Integrated REST APIs with authentication and session handling.",
+      "Applied prompt engineering and structured outputs for reliable AI behaviour.",
+    ],
+    tags: ["React Native", "Expo", "LLM Integration", "REST APIs"],
+    link: { label: "View Project →", href: "/work/tunemyemail", external: false },
+  },
+];
+
+const SKILL_GROUPS = [
+  {
+    seal: "智",
+    title: "AI & Language Systems",
+    description:
+      "Retrieval-augmented generation and LLM features for production applications.",
+    items: [
+      { name: "RAG pipelines", note: "Retrieval + generation" },
+      { name: "LLM integration", note: "Applications & APIs" },
+      { name: "Prompt engineering", note: "Structured outputs" },
+      { name: "NVIDIA NIM", note: "Inference" },
+    ],
+  },
+  {
+    seal: "眼",
+    title: "Computer Vision",
+    description: "Vision systems for human body, pose, and motion analysis.",
+    items: [
+      { name: "Computer vision", note: "Pipelines" },
+      { name: "SMPL / SMPL-H", note: "Body models" },
+      { name: "Pose & motion data", note: "AMASS" },
+    ],
+  },
+  {
+    seal: "數",
+    title: "Data Science & ML",
+    description: "Data preparation, modelling, and evaluation.",
+    items: [
+      { name: "Python", note: "Primary language" },
+      { name: "NumPy & Pandas", note: "Data processing" },
+      { name: "Scikit-learn", note: "ML models" },
+      { name: "Model evaluation", note: "Validation" },
+    ],
+  },
+  {
+    seal: "器",
+    title: "Development Tools",
+    description: "Tools used to build, test, and deliver work.",
+    items: [
+      { name: "Streamlit", note: "Rapid prototyping" },
+      { name: "REST APIs", note: "Integration" },
+      { name: "Git & GitHub", note: "Version control" },
+      { name: "Jupyter", note: "Experimentation" },
+    ],
+  },
+];
+
+const EXPERIENCE = [
+  {
+    when: "May 2026 — Present",
+    role: "AI Engineer Intern",
+    where: "Cosmos Consultant · Jaipur (Hybrid)",
+    description:
+      "Building AI features for a production email product: drafting and rewriting with LLMs, REST API integrations, authentication and session flows, and the prompt engineering that keeps the AI’s output structured and dependable.",
+  },
+  {
+    when: "Nov 2025 — Jan 2026",
+    role: "Computer Vision / Motion Processing Intern",
+    where: "Semantic Labs · Remote",
+    description:
+      "Processed human motion-capture data with SMPL and SMPL-H body models over the AMASS dataset — turning raw movement into clean, usable motion pipelines.",
+  },
+  {
+    when: "2023 — 2027",
+    role: "B.Tech, Computer Science",
+    where: "Techno India NJR Institute of Technology · Udaipur",
+    description:
+      "Focus on data structures, algorithms, object-oriented programming, and machine learning fundamentals. CGPA: 7.5.",
+  },
+];
+
+const CERTIFICATIONS = [
+  {
+    title: "RAG Agent Development",
+    issuer: "NVIDIA",
+    description: "Design and development of retrieval-augmented generation agents.",
+  },
+  {
+    title: "Applied Skills — Azure OpenAI",
+    issuer: "Microsoft",
+    description: "Applied use of Azure OpenAI services in real-world scenarios.",
+  },
+];
+
+function SectionHead({
+  seal,
+  title,
+  intro,
+}: {
+  seal: string;
+  title: string;
+  intro?: string;
+}) {
   return (
     <div className="wk-reveal mb-10 md:mb-14">
-      <p className="mb-3 font-mono text-[13px] font-medium uppercase tracking-[0.3em] text-gold">
-        {eyebrow}
-      </p>
-      <h2 className="font-serif text-4xl leading-tight text-bone md:text-5xl">{title}</h2>
-      <div aria-hidden="true" className="mt-6 h-px w-24 bg-gold/70" />
+      <span aria-hidden="true" className="wk-cjk block">
+        {seal}
+      </span>
+      <h2 className="mt-2 font-brush text-[clamp(2.1rem,5.5vw,3.2rem)] leading-[1.15] text-bone">
+        {title}
+      </h2>
+      {intro ? (
+        <p className="mt-4 max-w-[62ch] text-[17px] leading-[1.7] text-mist">{intro}</p>
+      ) : null}
+      <div
+        aria-hidden="true"
+        className="mt-6 h-[2px] w-full bg-gradient-to-r from-gold via-gold/20 to-transparent"
+      />
     </div>
   );
 }
 
 export default function WukongExperience() {
+  const [introDone, setIntroDone] = useState(false);
+  const [showIntro, setShowIntro] = useState(false);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const cloudARef = useRef<HTMLDivElement>(null);
+  const cloudBRef = useRef<HTMLDivElement>(null);
+
+  // Intro splash (as in the preview): auto-dismisses after ~1.15s,
+  // click dismisses, and it never renders under prefers-reduced-motion.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // State updates happen inside callbacks only (never synchronously
+    // in the effect body) so no cascading render is triggered.
+    const raf = window.requestAnimationFrame(() => setShowIntro(true));
+    const t = window.setTimeout(() => setIntroDone(true), 1150);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(t);
+    };
+  }, []);
+
+  // Scroll progress bar + cloud parallax (preview behaviour, rAF-throttled).
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        ticking = false;
+        const y = window.scrollY;
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        if (progressRef.current) {
+          progressRef.current.style.width = `${h > 0 ? (y / h) * 100 : 0}%`;
+        }
+        if (y < window.innerHeight * 1.2) {
+          if (cloudARef.current) {
+            cloudARef.current.style.transform = `translateX(${y * 0.02}px)`;
+          }
+          if (cloudBRef.current) {
+            cloudBRef.current.style.transform = `translateX(${-y * 0.035}px)`;
+          }
+        }
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Scroll reveal (IntersectionObserver + safety fallback so content
+  // can never stay invisible if the observer stalls).
   useEffect(() => {
     const els = Array.from(document.querySelectorAll(".wk-reveal"));
     if (
@@ -56,7 +292,6 @@ export default function WukongExperience() {
       { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
     );
     els.forEach((el) => io.observe(el));
-    // Safety net: never leave content invisible if the observer stalls.
     const fallback = window.setTimeout(
       () => els.forEach((el) => el.classList.add("wk-visible")),
       2500,
@@ -67,20 +302,33 @@ export default function WukongExperience() {
     };
   }, []);
 
-  const datacleanr = projects.find((p) => p.slug === "datacleanr");
-  const datasetsValidated =
-    datacleanr?.metrics.find((m) => m.label === "Datasets Validated")?.value ?? "50";
-
   return (
     <div className="min-h-screen bg-ink text-bone">
+      {showIntro ? (
+        <div
+          aria-hidden="true"
+          className={`wk-intro ${introDone ? "done" : ""}`}
+          onClick={() => setIntroDone(true)}
+        >
+          <div className="wk-ink-name">Ishwar Soni</div>
+          <div className="wk-ink-sub">AI Engineer Intern</div>
+        </div>
+      ) : null}
+      <div
+        aria-hidden="true"
+        ref={progressRef}
+        className="wk-progress"
+        style={{ width: "0%" }}
+      />
+
       {/* ---------- Top navigation ---------- */}
       <header className="sticky top-0 z-50 border-b border-ink-3 bg-ink/95 backdrop-blur">
         <nav
-          aria-label="Main navigation"
+          aria-label="Portfolio sections"
           className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3 md:px-8"
         >
-          <Link href="#top" className="font-display text-2xl tracking-wide text-bone">
-            IS <span className="text-gold">·</span> SONI
+          <Link href="#top" className="font-serif text-2xl text-bone">
+            Ishwar <b>Soni</b>
           </Link>
           <div className="flex flex-1 flex-wrap items-center gap-x-5 gap-y-1">
             {NAV_LINKS.map((link) => (
@@ -93,81 +341,88 @@ export default function WukongExperience() {
               </a>
             ))}
           </div>
-          <a
-            href={siteData.resumeUrl}
-            className="btn-ghost px-4 py-2 text-xs tracking-[0.15em] uppercase"
-          >
-            Résumé
-          </a>
         </nav>
       </header>
 
       {/* ---------- Hero ---------- */}
-      <section id="top" className="relative overflow-hidden">
-        {/* ink-wash backdrop: glow, embers, mountains — all decorative */}
+      <section id="top" className="relative flex min-h-[100svh] items-end overflow-hidden">
+        <div aria-hidden="true" className="wk-hero-bg" />
+        <div aria-hidden="true" className="wk-hero-shade" />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(55%_50%_at_30%_20%,rgba(201,162,39,0.14),transparent_70%),radial-gradient(45%_45%_at_85%_75%,rgba(185,28,28,0.10),transparent_70%)]"
+          className="absolute inset-0 bg-[radial-gradient(55%_50%_at_30%_20%,rgba(201,162,39,0.12),transparent_70%),radial-gradient(45%_45%_at_85%_75%,rgba(185,28,28,0.08),transparent_70%)]"
         />
         <EmberCanvas className="absolute inset-0 h-full w-full opacity-70" />
-        <InkMountains className="absolute bottom-0 left-0 h-[280px] w-full md:h-[340px]" />
+        <div
+          aria-hidden="true"
+          ref={cloudARef}
+          className="pointer-events-none absolute left-[6%] top-[18%] w-[300px] max-w-[45vw] opacity-70"
+        >
+          <svg viewBox="0 0 300 60" fill="none">
+            <path
+              d="M8 44c26 8 44-2 60-6 22-5 30 8 52 4 18-3 22-16 42-14 16 2 20 12 38 10 22-2 30-12 50-8 14 3 26 2 42-4"
+              stroke="rgba(237,230,214,0.5)"
+              strokeWidth="7"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
+        <div
+          aria-hidden="true"
+          ref={cloudBRef}
+          className="pointer-events-none absolute right-[4%] top-[38%] w-[300px] max-w-[45vw] opacity-60"
+        >
+          <svg viewBox="0 0 300 60" fill="none">
+            <path
+              d="M8 40c30 6 48-4 66-6 20-2 28 8 48 5 20-3 24-14 44-12 18 2 22 10 40 8 20-2 30-10 52-6 12 2 22 1 34-3"
+              stroke="rgba(237,230,214,0.4)"
+              strokeWidth="6"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
 
-        <div className="relative z-10 mx-auto grid max-w-6xl gap-12 px-5 pb-32 pt-16 md:px-8 md:pt-24 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-          <div>
-            <p className="wk-hero-in mb-5 font-mono text-[13px] font-medium uppercase tracking-[0.35em] text-gold">
-              {siteData.location}
-            </p>
-            <h1 className="wk-hero-in font-display leading-[0.9] text-bone [animation-delay:80ms] [font-size:clamp(3.5rem,9vw,7rem)]">
-              ISHWAR
-              <br />
-              SONI
-            </h1>
-            <p className="wk-hero-in mt-4 font-serif text-3xl text-gold [animation-delay:160ms] md:text-4xl">
-              {siteData.title}
-            </p>
-            <p className="wk-hero-in mt-6 max-w-xl text-[18px] leading-[1.7] text-bone [animation-delay:240ms]">
-              {siteData.heroStatement}
-            </p>
-            <p className="wk-hero-in mt-4 max-w-xl text-[17px] leading-[1.7] text-mist [animation-delay:320ms]">
-              {siteData.heroSubtext}
-            </p>
-            <div className="wk-hero-in mt-9 flex flex-wrap items-center gap-4 [animation-delay:400ms]">
-              <a href="#work" className="btn-primary px-7 py-3.5 text-sm font-bold tracking-wide">
-                View Projects
-              </a>
-              <a
-                href={siteData.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-ghost px-7 py-3.5 text-sm font-semibold tracking-wide"
-              >
-                GitHub
-              </a>
-              <a
-                href={siteData.resumeUrl}
-                className="btn-ghost px-7 py-3.5 text-sm font-semibold tracking-wide"
-              >
-                Download Résumé
-              </a>
-            </div>
-          </div>
-
-          <div className="wk-hero-in relative mx-auto w-full max-w-[420px] [animation-delay:200ms]">
-            <div className="border border-gold/40 bg-ink-2 p-3">
-              <div className="relative aspect-[4/5] w-full overflow-hidden">
-                <Image
-                  src="/ishwar-pro.jpg"
-                  alt="Portrait of Ishwar Soni"
-                  fill
-                  sizes="(max-width: 1024px) 420px, 420px"
-                  className="object-cover"
-                  priority
-                />
-              </div>
-              <p className="mt-3 text-center font-mono text-[13px] tracking-[0.2em] text-mist">
-                ISHWAR SONI — AI ENGINEER
-              </p>
-            </div>
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-24 pt-32 md:px-8 md:pb-28">
+          <p className="wk-hero-in mb-4 text-[15px] font-medium uppercase tracking-[0.22em] text-gold-light">
+            Udaipur, India
+          </p>
+          <h1 className="wk-hero-in font-brush leading-[1.04] text-bone [animation-delay:80ms] [font-size:clamp(3.4rem,11.5vw,7.2rem)] [text-shadow:0_4px_34px_rgba(0,0,0,0.85)]">
+            Ishwar
+            <br />
+            Soni
+          </h1>
+          <svg
+            aria-hidden="true"
+            className="wk-hero-in mt-3 h-[14px] w-[340px] max-w-full [animation-delay:160ms]"
+            viewBox="0 0 340 14"
+            fill="none"
+          >
+            <path d="M4 9 C 80 3, 180 12, 336 6" stroke="#C9A227" strokeWidth="2" />
+          </svg>
+          <p className="wk-hero-in mt-4 max-w-[34rem] text-[clamp(1.15rem,2.6vw,1.45rem)] font-semibold leading-snug text-white [animation-delay:240ms]">
+            AI Engineer Intern — RAG Systems, LLM Applications &amp; Computer Vision
+          </p>
+          <p className="wk-hero-in mt-3 max-w-[34rem] text-[18px] leading-[1.7] text-[#cfc6ae] [animation-delay:320ms]">
+            B.Tech Computer Science student specialising in retrieval-augmented
+            generation, large language model applications, and computer vision.
+            Currently interning at Cosmos Consultant, building AI features for a
+            production product.
+          </p>
+          <div className="wk-hero-in mt-8 flex flex-wrap items-center gap-4 [animation-delay:400ms]">
+            <a href="#chapters" className="btn-primary px-7 py-3.5 text-sm font-bold tracking-wide">
+              View Projects
+            </a>
+            <a href="#contact" className="btn-ghost px-7 py-3.5 text-sm font-semibold tracking-wide">
+              Get in Touch
+            </a>
+            <a
+              href="https://github.com/ishwarsoni"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-ghost px-7 py-3.5 text-sm font-semibold tracking-wide"
+            >
+              GitHub
+            </a>
           </div>
         </div>
 
@@ -183,290 +438,244 @@ export default function WukongExperience() {
         </div>
       </section>
 
-      {/* ---------- Stats ---------- */}
-      <section aria-label="At a glance" className="border-y border-ink-3 bg-ink-2/60">
-        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-5 py-10 md:grid-cols-4 md:px-8">
-          {[
-            { value: String(projects.length), label: "Selected projects" },
-            { value: String(experiences.length), label: "Internships" },
-            { value: String(certifications.length), label: "Certifications" },
-            { value: datasetsValidated, label: "Datasets validated" },
-          ].map((stat) => (
-            <div key={stat.label} className="wk-reveal text-center">
-              <p className="font-serif text-4xl text-gold md:text-5xl">{stat.value}</p>
-              <p className="mt-2 font-mono text-[13px] uppercase tracking-[0.2em] text-mist">
-                {stat.label}
-              </p>
+      {/* ---------- Skills marquee ---------- */}
+      <div aria-hidden="true" className="wk-marquee">
+        <div className="wk-marquee-track">
+          {[0, 1].map((group) => (
+            <div key={group} className="flex shrink-0 items-center">
+              {MARQUEE_ITEMS.map((item) => (
+                <span key={`${group}-${item}`} className="flex items-center">
+                  <span className="px-5 font-serif text-xl text-bone md:text-2xl">{item}</span>
+                  <span className="text-gold">◆</span>
+                </span>
+              ))}
             </div>
           ))}
         </div>
-      </section>
+      </div>
 
-      {/* ---------- About ---------- */}
-      <section id="about" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 md:px-8 md:py-28">
-        <SectionHeading eyebrow="About" title="Building reliable AI systems" />
-        <div className="wk-reveal max-w-[68ch]">
-          <p className="text-[18px] leading-[1.75] text-bone">{aboutData.intro}</p>
-          <blockquote className="mt-8 border-l-2 border-gold pl-5 font-serif text-2xl italic leading-snug text-gold">
-            {aboutData.quote}
-          </blockquote>
-          <p className="mt-8 text-[17px] leading-[1.7] text-mist">{aboutData.currentFocus}</p>
-        </div>
-        <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {aboutData.principles.map((principle) => (
-            <article
-              key={principle}
-              className="wk-reveal border border-ink-3 bg-ink-2/60 p-6 transition-colors hover:border-gold/50"
-            >
-              <p className="text-[17px] leading-[1.7] text-bone">{principle}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* ---------- Projects ---------- */}
-      <section
-        id="work"
-        className="scroll-mt-24 border-t border-ink-3 bg-ink-2/40"
-      >
-        <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
-          <SectionHeading eyebrow="Selected work" title="Selected Projects" />
-          <div className="space-y-8">
-            {projects.map((project, index) => (
-              <article
-                key={project.slug}
-                className="wk-reveal border border-ink-3 bg-ink p-6 transition-colors hover:border-gold/50 md:p-9"
-              >
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="font-mono text-[13px] tracking-[0.25em] text-gold">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="font-mono text-[13px] uppercase tracking-[0.2em] text-mist">
-                    {project.category}
-                  </span>
-                  <span className="font-mono text-[13px] text-smoke">{project.period}</span>
-                </div>
-                <h3 className="mt-4 font-serif text-3xl leading-tight text-bone md:text-4xl">
-                  {project.title}
-                </h3>
-                <p className="mt-2 text-[17px] leading-[1.6] text-mist">{project.subtitle}</p>
-                <p className="mt-5 max-w-[68ch] text-[17px] leading-[1.7] text-bone">
-                  {project.challenge}
+      <main>
+        {/* ---------- About ---------- */}
+        <section id="about" aria-label="About Ishwar" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 md:px-8 md:py-28">
+          <SectionHead seal="序" title="About" />
+          <p className="wk-reveal max-w-[68ch] font-serif text-[26px] leading-snug text-bone md:text-[30px]">
+            I build <em className="italic text-gold">AI systems designed for real-world use</em>{" "}
+            — assistants that answer from verified source documents, data pipelines that
+            handle messy datasets reliably, and computer vision models that interpret
+            human motion accurately.
+          </p>
+          <p className="wk-reveal mt-6 max-w-[68ch] text-[17px] leading-[1.7] text-mist">
+            I am a B.Tech Computer Science student (2023–2027) at Techno India NJR
+            Institute of Technology, Udaipur. I currently work as an AI Engineer Intern
+            at Cosmos Consultant, and previously completed a Computer Vision internship
+            at Semantic Labs. My focus areas are RAG systems, LLM integration, and
+            applied machine learning.
+          </p>
+          <div className="wk-reveal mt-12 grid grid-cols-2 gap-8 md:grid-cols-4">
+            {STATS.map((stat) => (
+              <div key={stat.label} className="text-center">
+                <p className="font-serif text-4xl text-gold md:text-5xl">{stat.value}</p>
+                <p className="mt-2 font-mono text-[13px] uppercase tracking-[0.2em] text-mist">
+                  {stat.label}
                 </p>
-                <ol className="mt-6 space-y-2">
-                  {project.process.slice(0, 3).map((step) => (
-                    <li key={step.step} className="flex items-baseline gap-3 text-[16px] leading-[1.6] text-mist">
-                      <span className="shrink-0 font-mono text-[13px] text-gold">
-                        {String(step.step).padStart(2, "0")}
-                      </span>
-                      <span>{step.title}</span>
-                    </li>
-                  ))}
-                </ol>
-                <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
-                  {project.metrics.slice(0, 2).map((metric) => (
-                    <p key={metric.label} className="text-[15px] leading-[1.5]">
-                      <span className="font-mono font-bold text-gold">{metric.value}</span>{" "}
-                      <span className="text-mist">{metric.label}</span>
-                    </p>
-                  ))}
-                </div>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {project.stack.slice(0, 6).map((tech) => (
-                    <span
-                      key={tech}
-                      className="border border-ink-3 bg-ink/60 px-2.5 py-1 font-mono text-[13px] text-mist"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-                <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-ink-3 pt-6">
-                  <Link
-                    href={`/work/${project.slug}`}
-                    className="btn-primary px-5 py-2.5 text-xs font-bold tracking-[0.15em] uppercase"
-                  >
-                    Case Study
-                  </Link>
-                  {project.links.github && (
-                    <a
-                      href={project.links.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-ghost px-5 py-2.5 text-xs font-semibold tracking-[0.15em] uppercase"
-                    >
-                      GitHub
-                    </a>
-                  )}
-                  {project.links.demo && (
-                    <a
-                      href={project.links.demo}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-ghost px-5 py-2.5 text-xs font-semibold tracking-[0.15em] uppercase"
-                    >
-                      Live Demo
-                    </a>
-                  )}
-                </div>
-              </article>
+              </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ---------- Skills ---------- */}
-      <section id="skills" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 md:px-8 md:py-28">
-        <SectionHeading eyebrow="What I work with" title="Skills" />
-        <div className="space-y-8">
-          {capabilities.map((category) => (
-            <div key={category.title} className="wk-reveal">
-              <h3 className="font-serif text-2xl text-bone">{category.title}</h3>
-              <div className="mt-4 flex flex-wrap gap-2.5">
-                {category.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="border border-ink-3 bg-ink-2/60 px-3.5 py-2 text-[15px] leading-none text-bone transition-colors hover:border-gold/50 hover:text-gold"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
+        {/* ---------- Selected Projects ---------- */}
+        <section id="chapters" aria-label="Selected projects" className="scroll-mt-24 border-t border-ink-3 bg-ink-2/40">
+          <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
+            <SectionHead
+              seal="章"
+              title="Selected Projects"
+              intro="Four projects across RAG, data engineering, computer vision, and product AI — each addressing a specific, practical problem."
+            />
+            <div className="space-y-8">
+              {PROJECTS.map((project) => (
+                <article
+                  key={project.slug}
+                  className="wk-reveal border border-ink-3 bg-ink p-6 transition-colors hover:border-gold/50 md:p-9"
+                >
+                  <div className="flex items-start gap-5">
+                    <span aria-hidden="true" className="wk-cjk shrink-0">
+                      {project.seal}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="font-serif text-3xl leading-tight text-bone md:text-4xl">
+                        {project.title}
+                      </h3>
+                      <p className="mt-1 font-mono text-[13px] uppercase tracking-[0.2em] text-gold">
+                        {project.trial}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="mt-5 max-w-[68ch] text-[17px] leading-[1.7] text-bone">
+                    {project.oneLine}
+                  </p>
+                  <ul className="mt-5 max-w-[68ch] space-y-2.5">
+                    {project.bullets.map((bullet) => (
+                      <li key={bullet} className="flex gap-3 text-[16px] leading-[1.65] text-mist">
+                        <span aria-hidden="true" className="mt-1 shrink-0 text-[11px] text-gold">
+                          ◆
+                        </span>
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-6 flex flex-wrap gap-2">
+                    {project.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="border border-ink-3 bg-ink/60 px-2.5 py-1 font-mono text-[13px] text-mist"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="mt-7">
+                    {project.link.external ? (
+                      <a
+                        href={project.link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-mono text-[14px] font-semibold uppercase tracking-[0.15em] text-gold underline-offset-4 hover:underline"
+                      >
+                        {project.link.label}
+                      </a>
+                    ) : (
+                      <Link
+                        href={project.link.href}
+                        className="font-mono text-[14px] font-semibold uppercase tracking-[0.15em] text-gold underline-offset-4 hover:underline"
+                      >
+                        {project.link.label}
+                      </Link>
+                    )}
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="mt-7 h-[3px] bg-gradient-to-r from-gold via-gold/60 to-crimson"
+                    style={{ width: project.hp }}
+                  />
+                </article>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
+          </div>
+        </section>
 
-      {/* ---------- Experience ---------- */}
-      <section
-        id="experience"
-        className="scroll-mt-24 border-t border-ink-3 bg-ink-2/40"
-      >
-        <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
-          <SectionHeading eyebrow="Where I have worked" title="Experience" />
-          <div className="space-y-10">
-            {experiences.map((job) => (
+        {/* ---------- Technical Skills ---------- */}
+        <section id="abilities" aria-label="Technical skills" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 md:px-8 md:py-28">
+          <SectionHead
+            seal="術"
+            title="Technical Skills"
+            intro="Core competencies developed through internships, coursework, and project work."
+          />
+          <div className="grid gap-6 md:grid-cols-2">
+            {SKILL_GROUPS.map((group) => (
               <article
-                key={job.company}
-                className="wk-reveal border border-ink-3 bg-ink p-6 md:p-9"
+                key={group.title}
+                className="wk-reveal border border-ink-3 bg-ink-2/60 p-6 transition-colors hover:border-gold/50 md:p-8"
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-3">
-                  <h3 className="font-serif text-3xl text-bone">{job.company}</h3>
-                  <p className="font-mono text-[14px] text-gold">{job.period}</p>
-                </div>
-                <p className="mt-2 text-[17px] font-medium text-mist">
-                  {job.role} · {job.employmentType} · {job.location}
-                </p>
-                <p className="mt-4 max-w-[68ch] text-[17px] leading-[1.7] text-bone">
-                  {job.description}
-                </p>
-                <ul className="mt-5 max-w-[68ch] space-y-2.5">
-                  {job.achievements.slice(0, 3).map((item) => (
+                <span aria-hidden="true" className="wk-cjk">
+                  {group.seal}
+                </span>
+                <h3 className="mt-3 font-serif text-2xl text-bone">{group.title}</h3>
+                <p className="mt-2 text-[17px] leading-[1.7] text-mist">{group.description}</p>
+                <ul className="mt-5 space-y-3">
+                  {group.items.map((item) => (
                     <li
-                      key={item}
-                      className="flex gap-3 text-[16px] leading-[1.65] text-mist"
+                      key={item.name}
+                      className="flex items-baseline justify-between gap-4 border-b border-ink-3 pb-3 text-[16px] leading-[1.6]"
                     >
-                      <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
-                      <span>{item}</span>
+                      <span className="font-medium text-bone">{item.name}</span>
+                      <span className="shrink-0 text-right text-[15px] text-mist">{item.note}</span>
                     </li>
                   ))}
                 </ul>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {job.domain.slice(0, 6).map((tag) => (
-                    <span
-                      key={tag}
-                      className="border border-ink-3 bg-ink/60 px-2.5 py-1 font-mono text-[13px] text-mist"
-                    >
-                      {tag}
-                    </span>
-                  ))}
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------- Experience & Education ---------- */}
+        <section id="journey" aria-label="Professional experience and education" className="scroll-mt-24 border-t border-ink-3 bg-ink-2/40">
+          <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
+            <SectionHead
+              seal="旅"
+              title="Experience & Education"
+              intro="Professional experience and academic background."
+            />
+            <div className="space-y-10">
+              {EXPERIENCE.map((entry) => (
+                <article
+                  key={entry.role}
+                  className="wk-reveal border border-ink-3 bg-ink p-6 md:p-9"
+                >
+                  <p className="font-mono text-[14px] tracking-[0.15em] text-gold">{entry.when}</p>
+                  <h3 className="mt-2 font-serif text-3xl text-bone">{entry.role}</h3>
+                  <p className="mt-2 text-[17px] font-medium text-mist">{entry.where}</p>
+                  <p className="mt-4 max-w-[68ch] text-[17px] leading-[1.7] text-bone">
+                    {entry.description}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- Certifications ---------- */}
+        <section id="relics" aria-label="Certifications" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 md:px-8 md:py-28">
+          <SectionHead seal="寶" title="Certifications" />
+          <div className="grid gap-6 md:grid-cols-2">
+            {CERTIFICATIONS.map((cert) => (
+              <article
+                key={cert.title}
+                className="wk-reveal flex gap-5 border border-ink-3 bg-ink-2/60 p-6 transition-colors hover:border-gold/50 md:p-8"
+              >
+                <span
+                  aria-hidden="true"
+                  className="mt-2 h-4 w-4 shrink-0 rotate-45 border border-gold bg-gradient-to-br from-gold-light to-crimson"
+                />
+                <div>
+                  <h3 className="font-serif text-2xl leading-snug text-bone">{cert.title}</h3>
+                  <p className="mt-3 text-[17px] leading-[1.7] text-mist">
+                    <span className="font-semibold text-gold">{cert.issuer}</span>
+                    {" — "}
+                    {cert.description}
+                  </p>
                 </div>
               </article>
             ))}
           </div>
+        </section>
+      </main>
 
-          <div className="wk-reveal mt-10 border border-ink-3 bg-ink p-6 md:p-8">
-            <p className="font-mono text-[13px] uppercase tracking-[0.3em] text-gold">
-              Education
-            </p>
-            <h3 className="mt-3 font-serif text-2xl text-bone">
-              {education.degree} — {education.field}
-            </h3>
-            <p className="mt-2 text-[17px] leading-[1.7] text-mist">
-              {education.institution} · {education.period}
-              {education.location ? ` · ${education.location}` : ""}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- Certifications ---------- */}
-      <section
-        id="certifications"
-        className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 md:px-8 md:py-28"
-      >
-        <SectionHeading eyebrow="Verified" title="Certifications" />
-        <div className="grid gap-6 md:grid-cols-2">
-          {certifications.map((cert) => (
-            <article
-              key={cert.title}
-              className="wk-reveal flex flex-col border border-ink-3 bg-ink-2/60 p-6 transition-colors hover:border-gold/50 md:p-8"
-            >
-              <p className="font-mono text-[13px] uppercase tracking-[0.25em] text-gold">
-                {cert.issuer} · {cert.date} · {cert.type}
-              </p>
-              <h3 className="mt-3 font-serif text-2xl leading-snug text-bone">{cert.title}</h3>
-              {cert.description && (
-                <p className="mt-3 flex-1 text-[17px] leading-[1.7] text-mist">
-                  {cert.description}
-                </p>
-              )}
-              <a
-                href={cert.verifyUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-6 font-mono text-[13px] uppercase tracking-[0.2em] text-gold underline-offset-4 hover:underline"
-              >
-                Verify credential →
-              </a>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* ---------- Contact ---------- */}
-      <section
-        id="contact"
-        className="scroll-mt-24 border-t border-ink-3 bg-ink-2/40"
-      >
+      {/* ---------- Contact / footer ---------- */}
+      <footer id="contact" className="scroll-mt-24 border-t border-ink-3 bg-ink-2/40">
         <div className="mx-auto max-w-6xl px-5 py-20 text-center md:px-8 md:py-28">
           <div className="wk-reveal">
-            <p className="mb-3 font-mono text-[13px] font-medium uppercase tracking-[0.3em] text-gold">
-              Contact
-            </p>
-            <h2 className="font-serif text-4xl leading-tight text-bone md:text-5xl">
+            <span aria-hidden="true" className="wk-cjk block">
+              終
+            </span>
+            <h2 className="mt-2 font-brush text-[clamp(2.1rem,5.5vw,3.2rem)] leading-[1.15] text-bone">
               Get in Touch
             </h2>
             <p className="mx-auto mt-5 max-w-[62ch] text-[18px] leading-[1.7] text-mist">
-              {"Want to talk about applied AI, RAG, or reliable ML systems? My inbox is open."}
+              I am seeking AI engineering opportunities and am available to discuss
+              roles, internships, and collaborations. Please feel free to connect
+              through the links below.
             </p>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
               <a
-                href={`mailto:${siteData.email}`}
-                className="btn-primary px-7 py-3.5 text-sm font-bold tracking-wide"
-              >
-                Email Me
-              </a>
-              <a
-                href={siteData.github}
+                href="https://github.com/ishwarsoni"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-ghost px-7 py-3.5 text-sm font-semibold tracking-wide"
+                className="btn-primary px-7 py-3.5 text-sm font-bold tracking-wide"
               >
                 GitHub
               </a>
               <a
-                href={siteData.linkedin}
+                href="https://www.linkedin.com/in/ishwar-soni-cs/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-ghost px-7 py-3.5 text-sm font-semibold tracking-wide"
@@ -474,22 +683,18 @@ export default function WukongExperience() {
                 LinkedIn
               </a>
               <a
-                href={siteData.resumeUrl}
+                href="https://ishwarsoni.me"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="btn-ghost px-7 py-3.5 text-sm font-semibold tracking-wide"
               >
-                Download Résumé
+                Portfolio Website
               </a>
             </div>
+            <p className="mt-14 font-mono text-[13px] text-mist">
+              © Ishwar Soni · Udaipur, Rajasthan, India
+            </p>
           </div>
-        </div>
-      </section>
-
-      <footer className="border-t border-ink-3">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 md:px-8">
-          <p className="font-mono text-[13px] text-mist">
-            © 2026 {siteData.name} · {siteData.location}
-          </p>
-          <p className="font-mono text-[13px] text-smoke">Built with Next.js</p>
         </div>
       </footer>
     </div>

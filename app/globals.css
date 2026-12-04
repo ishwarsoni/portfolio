@@ -908,3 +908,127 @@ html.lenis body {
   .wk-reveal { opacity: 1; transform: none; transition: none; }
   .wk-hero-in { animation: none; }
 }
+
+/* === WUKONG PREVIEW PORT — brush/CJK fonts, hero, marquee, intro, progress === */
+@theme {
+  --font-brush: "Ma Shan Zheng", "Noto Serif SC", serif;
+  --font-cjk: "Noto Serif SC", serif;
+}
+
+/* Section / chapter seal characters: outlined gold CJK glyphs (as in the preview). */
+.wk-cjk {
+  font-family: var(--font-cjk);
+  font-weight: 900;
+  font-size: clamp(2rem, 5vw, 3rem);
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(201, 162, 39, 0.55);
+  line-height: 1;
+}
+
+/* Hero background: the preview's own ink-landscape artwork. */
+.wk-hero-bg {
+  position: absolute;
+  inset: -6% 0;
+  z-index: 0;
+  background: url("/hero-ink.webp") center center / cover no-repeat;
+  will-change: transform;
+  animation: wk-hero-zoom 26s ease-in-out infinite alternate;
+}
+@keyframes wk-hero-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+/* Dark shade over the left of the hero so the copy stays readable. */
+.wk-hero-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(10, 9, 8, 0.85) 0%,
+    rgba(10, 9, 8, 0.6) 45%,
+    rgba(10, 9, 8, 0.2) 75%,
+    rgba(10, 9, 8, 0.4) 100%
+  );
+}
+
+/* Skills marquee under the hero. */
+.wk-marquee {
+  overflow: hidden;
+  border-top: 1px solid var(--color-ink-3);
+  border-bottom: 1px solid var(--color-ink-3);
+  background: var(--color-ink-2);
+  padding: 1rem 0;
+}
+.wk-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: wk-marquee 30s linear infinite;
+}
+@keyframes wk-marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* Intro splash (as in the preview): auto-dismisses, click dismisses. */
+.wk-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #060505;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.4rem;
+  transition: opacity 0.45s ease, visibility 0.45s;
+}
+.wk-intro.done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.wk-ink-name {
+  font-family: var(--font-brush);
+  font-size: clamp(3rem, 11vw, 6.5rem);
+  color: var(--color-bone);
+  line-height: 1.1;
+  clip-path: inset(0 100% 0 0);
+  animation: wk-ink-wipe 1s cubic-bezier(0.7, 0, 0.2, 1) 0.15s forwards;
+}
+@keyframes wk-ink-wipe {
+  to { clip-path: inset(0 0 0 0); }
+}
+.wk-ink-sub {
+  color: var(--color-gold);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  opacity: 0;
+  animation: wk-fade-in 0.8s ease 0.9s forwards;
+}
+@keyframes wk-fade-in {
+  to { opacity: 1; }
+}
+
+/* Gold scroll-progress thread at the very top of the page. */
+.wk-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, #8a6d14, #eec95c, #e0452f);
+  z-index: 55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wk-hero-bg,
+  .wk-marquee-track,
+  .wk-ink-name,
+  .wk-ink-sub {
+    animation: none !important;
+  }
+  .wk-intro {
+    display: none;
+  }
+}

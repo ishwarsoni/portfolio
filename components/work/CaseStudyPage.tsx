@@ -597,7 +597,7 @@ export function CaseStudyPage({ project }: CaseStudyPageProps) {
                   </Link>
                 )}
               </div>
-              <Link href="/#work" className="btn-ghost px-4 py-2 text-xs tracking-[0.2em] uppercase font-mono">
+              <Link href="/#chapters" className="btn-ghost px-4 py-2 text-xs tracking-[0.2em] uppercase font-mono">
                 ← BACK TO WORK
               </Link>
             </footer>
