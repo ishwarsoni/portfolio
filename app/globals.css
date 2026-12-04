@@ -1032,3 +1032,125 @@ html.lenis body {
     display: none;
   }
 }
+
+/* === WUKONG ANIMATIONS (4 Dec 2026) — light, transform/opacity only === */
+
+/* Nav: gold underline on the section currently in view (scrollspy). */
+.wk-nav-active {
+  color: var(--color-gold);
+  position: relative;
+}
+.wk-nav-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  background: var(--color-gold);
+}
+
+/* Hero background parallax wrapper (desktop only, set from JS).
+   The zoom animation lives on the inner .wk-hero-bg, so the two
+   transforms never fight each other. */
+.wk-hero-parallax {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* Gold sun glow pulse, upper right of the hero. Subtle: opacity only. */
+.wk-sun-glow {
+  position: absolute;
+  top: 6%;
+  right: 6%;
+  width: min(38vw, 340px);
+  height: min(38vw, 340px);
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(201, 162, 39, 0.28) 0%, rgba(201, 162, 39, 0.08) 45%, transparent 70%);
+  pointer-events: none;
+  z-index: 1;
+  animation: wk-sun-pulse 6s ease-in-out infinite;
+}
+@keyframes wk-sun-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.06); }
+}
+
+/* Skills marquee: pause on hover (fine pointers only). */
+@media (hover: hover) {
+  .wk-marquee:hover .wk-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+/* Cards: hover lift + gold glow + seal tilt, fine pointers only.
+   Placed after .wk-reveal so it wins ties; transition-delay is
+   cleared by JS once a card is visible, so hover is never delayed. */
+.wk-card {
+  transition:
+    opacity 0.7s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    box-shadow 0.35s ease;
+}
+.wk-card .wk-cjk {
+  display: inline-block;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wk-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(201, 162, 39, 0.6);
+    box-shadow: 0 18px 40px -18px rgba(201, 162, 39, 0.45);
+  }
+  .wk-card:hover .wk-cjk {
+    transform: rotate(-6deg) scale(1.08);
+  }
+}
+
+/* Buttons: subtle shine sweep on hover (fine pointers only).
+   Position/overflow only — colours and padding are untouched. */
+.btn-primary,
+.btn-ghost {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-primary::after,
+.btn-ghost::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.6s ease;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .btn-primary:hover::after,
+  .btn-ghost:hover::after {
+    left: 130%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wk-sun-glow {
+    animation: none;
+  }
+  .wk-card,
+  .wk-card .wk-cjk {
+    transition: none;
+  }
+  .wk-card:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  .btn-primary::after,
+  .btn-ghost::after {
+    display: none;
+  }
+}

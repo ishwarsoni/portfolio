@@ -31,11 +31,68 @@ const MARQUEE_ITEMS = [
 ];
 
 const STATS = [
-  { value: "4", label: "Projects Completed" },
-  { value: "2", label: "Internships" },
-  { value: "2", label: "Certifications" },
-  { value: "50+", label: "Datasets Processed" },
+  { value: 4, suffix: "", label: "Projects Completed" },
+  { value: 2, suffix: "", label: "Internships" },
+  { value: 2, suffix: "", label: "Certifications" },
+  { value: 50, suffix: "+", label: "Datasets Processed" },
 ];
+
+/**
+ * Count-up number: animates 0 -> target once when scrolled into view.
+ * rAF + ease-out, transform-free (text only). Under prefers-reduced-motion
+ * (or no IntersectionObserver) it renders the final value immediately.
+ */
+function CountUp({ target, suffix }: { target: number; suffix: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [value, setValue] = useState(0);
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    ) {
+      setValue(target);
+      setDone(true);
+      return;
+    }
+    let raf = 0;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        const start = performance.now();
+        const duration = 900;
+        const tick = (now: number) => {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          setValue(Math.round(target * eased));
+          if (progress < 1) {
+            raf = requestAnimationFrame(tick);
+          } else {
+            setDone(true);
+          }
+        };
+        raf = requestAnimationFrame(tick);
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [target]);
+
+  return (
+    <span ref={ref}>
+      {value}
+      {done || value === target ? suffix : ""}
+    </span>
+  );
+}
 
 const PROJECTS = [
   {
@@ -222,7 +279,9 @@ function SectionHead({
 export default function WukongExperience() {
   const [introDone, setIntroDone] = useState(false);
   const [showIntro, setShowIntro] = useState(false);
+  const [activeId, setActiveId] = useState("");
   const progressRef = useRef<HTMLDivElement>(null);
+  const parallaxRef = useRef<HTMLDivElement>(null);
   const cloudARef = useRef<HTMLDivElement>(null);
   const cloudBRef = useRef<HTMLDivElement>(null);
 
@@ -240,6 +299,24 @@ export default function WukongExperience() {
     };
   }, []);
 
+  // Nav scrollspy: highlight the section currently in view.
+  useEffect(() => {
+    const ids = ["about", "chapters", "abilities", "journey", "relics", "contact"];
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveId(entry.target.id);
+        });
+      },
+      { rootMargin: "-40% 0px -50% 0px" },
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
+
   // Scroll progress bar + cloud parallax (preview behaviour, rAF-throttled).
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -253,6 +330,16 @@ export default function WukongExperience() {
         const h = document.documentElement.scrollHeight - window.innerHeight;
         if (progressRef.current) {
           progressRef.current.style.width = `${h > 0 ? (y / h) * 100 : 0}%`;
+        }
+        // Hero background parallax: desktop + fine pointer only. The
+        // translate goes on a wrapper so it never fights the bg zoom
+        // animation (which animates the inner element's transform).
+        if (
+          parallaxRef.current &&
+          y < window.innerHeight &&
+          window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)").matches
+        ) {
+          parallaxRef.current.style.transform = `translateY(${y * 0.18}px)`;
         }
         if (y < window.innerHeight * 1.2) {
           if (cloudARef.current) {
@@ -280,12 +367,27 @@ export default function WukongExperience() {
       els.forEach((el) => el.classList.add("wk-visible"));
       return;
     }
+    // Stagger siblings in the same row (cards in a grid rise one after
+    // another, max 240ms). The delay is cleared once the element is
+    // visible so hover transitions on cards are never delayed.
+    els.forEach((el) => {
+      const target = el as HTMLElement;
+      const siblings = target.parentElement
+        ? Array.from(target.parentElement.querySelectorAll(".wk-reveal"))
+        : [target];
+      const idx = siblings.indexOf(target);
+      target.style.transitionDelay = `${Math.min(Math.max(idx, 0), 3) * 80}ms`;
+    });
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add("wk-visible");
-            io.unobserve(entry.target);
+            const target = entry.target as HTMLElement;
+            target.classList.add("wk-visible");
+            window.setTimeout(() => {
+              target.style.transitionDelay = "0ms";
+            }, 800);
+            io.unobserve(target);
           }
         });
       },
@@ -335,7 +437,11 @@ export default function WukongExperience() {
               <a
                 key={link.href}
                 href={link.href}
-                className="text-[15px] font-medium text-mist transition-colors hover:text-gold"
+                className={`text-[15px] font-medium transition-colors hover:text-gold ${
+                  activeId === link.href.slice(1)
+                    ? "wk-nav-active text-gold"
+                    : "text-mist"
+                }`}
               >
                 {link.label}
               </a>
@@ -346,8 +452,11 @@ export default function WukongExperience() {
 
       {/* ---------- Hero ---------- */}
       <section id="top" className="relative flex min-h-[100svh] items-end overflow-hidden">
-        <div aria-hidden="true" className="wk-hero-bg" />
+        <div aria-hidden="true" ref={parallaxRef} className="wk-hero-parallax">
+          <div className="wk-hero-bg" />
+        </div>
         <div aria-hidden="true" className="wk-hero-shade" />
+        <div aria-hidden="true" className="wk-sun-glow" />
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-[radial-gradient(55%_50%_at_30%_20%,rgba(201,162,39,0.12),transparent_70%),radial-gradient(45%_45%_at_85%_75%,rgba(185,28,28,0.08),transparent_70%)]"
@@ -474,7 +583,7 @@ export default function WukongExperience() {
           <div className="wk-reveal mt-12 grid grid-cols-2 gap-8 md:grid-cols-4">
             {STATS.map((stat) => (
               <div key={stat.label} className="text-center">
-                <p className="font-serif text-4xl text-gold md:text-5xl">{stat.value}</p>
+                <p className="font-serif text-4xl text-gold md:text-5xl"><CountUp target={stat.value} suffix={stat.suffix} /></p>
                 <p className="mt-2 font-mono text-[13px] uppercase tracking-[0.2em] text-mist">
                   {stat.label}
                 </p>
@@ -495,7 +604,7 @@ export default function WukongExperience() {
               {PROJECTS.map((project) => (
                 <article
                   key={project.slug}
-                  className="wk-reveal border border-ink-3 bg-ink p-6 transition-colors hover:border-gold/50 md:p-9"
+                  className="wk-reveal wk-card border border-ink-3 bg-ink p-6 transition-colors hover:border-gold/50 md:p-9"
                 >
                   <div className="flex items-start gap-5">
                     <span aria-hidden="true" className="wk-cjk shrink-0">
@@ -574,7 +683,7 @@ export default function WukongExperience() {
             {SKILL_GROUPS.map((group) => (
               <article
                 key={group.title}
-                className="wk-reveal border border-ink-3 bg-ink-2/60 p-6 transition-colors hover:border-gold/50 md:p-8"
+                className="wk-reveal wk-card border border-ink-3 bg-ink-2/60 p-6 transition-colors hover:border-gold/50 md:p-8"
               >
                 <span aria-hidden="true" className="wk-cjk">
                   {group.seal}
@@ -609,7 +718,7 @@ export default function WukongExperience() {
               {EXPERIENCE.map((entry) => (
                 <article
                   key={entry.role}
-                  className="wk-reveal border border-ink-3 bg-ink p-6 md:p-9"
+                  className="wk-reveal wk-card border border-ink-3 bg-ink p-6 md:p-9"
                 >
                   <p className="font-mono text-[14px] tracking-[0.15em] text-gold">{entry.when}</p>
                   <h3 className="mt-2 font-serif text-3xl text-bone">{entry.role}</h3>
@@ -630,7 +739,7 @@ export default function WukongExperience() {
             {CERTIFICATIONS.map((cert) => (
               <article
                 key={cert.title}
-                className="wk-reveal flex gap-5 border border-ink-3 bg-ink-2/60 p-6 transition-colors hover:border-gold/50 md:p-8"
+                className="wk-reveal wk-card flex gap-5 border border-ink-3 bg-ink-2/60 p-6 transition-colors hover:border-gold/50 md:p-8"
               >
                 <span
                   aria-hidden="true"
