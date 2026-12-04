@@ -2,10 +2,10 @@
 
 Live: **https://ishwarsoni.me**
 
-A cinematic, streaming-style portfolio ("The Series"). Visitors pick a viewer
-profile — Ishwar, Recruiter, Developer or Researcher — and the sections
-reorder themselves for that audience. The Recruiter profile leads with the
-résumé, highlights and skills.
+An ink-and-gold portfolio inspired by dark ink-painting art: a direct hero
+with no intro gate, then About, Selected Projects, Skills, Experience,
+Certifications and Contact — all readable at a glance, with light
+transform/opacity-only animations and ember particles in the hero.
 
 ## Featured work
 
@@ -38,8 +38,9 @@ npm run lint
 ## Structure
 
 - `app/` — layout, home page, `/work/[slug]` case-study pages
-- `components/series/` — the Series experience (hero, seasons, originals,
-  skills, résumé viewer, final CTA)
+- `components/wukong/` — the homepage experience (hero with ink-mountain
+  SVG + ember canvas, about, projects, skills, experience,
+  certifications, contact)
 - `components/work/` — case-study page renderer
 - `components/diagrams/` — SVG architecture diagrams for the case studies
 - `components/ui/` — shared primitives
@@ -48,12 +49,12 @@ npm run lint
   `education.ts`
 - `public/` — portrait, résumé PDF, OG image, `robots.txt`, `sitemap.xml`
 
-Content edits are data edits: change a project in `data/projects.ts` or a
-section in `data/series.ts` — no component changes needed for copy updates.
+Content edits are data edits: change a project in `data/projects.ts` or
+copy in `data/site.ts` / `data/about.ts` — no component changes needed
+for copy updates.
 
 ## Deploy
 
 Push to `main` on GitHub (`ishwarsoni/portfolio`); Vercel deploys
-`ishwarsoni.me` from there. For outreach, share
-`https://ishwarsoni.me/?view=home` — it skips the opening sequence and
-profile selector and lands straight on the work.
+`ishwarsoni.me` from there. For outreach, share `https://ishwarsoni.me` —
+the home page opens directly on the work, with no intro to skip.

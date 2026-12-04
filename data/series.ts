@@ -14,11 +14,11 @@ import { education } from "./education";
 export type Palette = { from: string; via: string; to: string; accent: string };
 
 export const palettes = {
-  cyan: { from: "#04121f", via: "#0f5f72", to: "#05080d", accent: "#38cfe8" },
-  violet: { from: "#120822", via: "#3d1a6e", to: "#07060c", accent: "#8b7cf6" },
+  cyan: { from: "#171204", via: "#6B5416", to: "#0A0908", accent: "#C9A227" },
+  violet: { from: "#1F0D08", via: "#7A1F16", to: "#0A0908", accent: "#D9705F" },
   emerald: { from: "#03150f", via: "#0d5a40", to: "#050a08", accent: "#46e3a8" },
   amber: { from: "#1c1003", via: "#6b3c06", to: "#0a0806", accent: "#ffb547" },
-  blue: { from: "#040c1f", via: "#123a7a", to: "#05070d", accent: "#5aa6ff" },
+  blue: { from: "#171204", via: "#8A6D1F", to: "#0A0908", accent: "#D9A441" },
 } satisfies Record<string, Palette>;
 
 export const seriesProfile = {
@@ -249,10 +249,10 @@ export const viewerProfiles: {
   color: string;
   order: SectionId[];
 }[] = [
-  { id: "ishwar", name: "Ishwar", blurb: "The full series, in order", color: "#38cfe8", order: ["about", "journey", "originals", "picks", "skills", "moments", "story"] },
-  { id: "recruiter", name: "Recruiter", blurb: "Resume, moments & skills first", color: "#8b7cf6", order: ["story", "moments", "skills", "originals", "about", "journey", "picks"] },
+  { id: "ishwar", name: "Ishwar", blurb: "The full series, in order", color: "#C9A227", order: ["about", "journey", "originals", "picks", "skills", "moments", "story"] },
+  { id: "recruiter", name: "Recruiter", blurb: "Resume, moments & skills first", color: "#D9705F", order: ["story", "moments", "skills", "originals", "about", "journey", "picks"] },
   { id: "developer", name: "Developer", blurb: "Projects, stack & GitHub first", color: "#46e3a8", order: ["originals", "skills", "journey", "moments", "about", "picks", "story"] },
-  { id: "researcher", name: "Researcher", blurb: "The story arc & highlights first", color: "#5aa6ff", order: ["journey", "picks", "originals", "moments", "about", "skills", "story"] },
+  { id: "researcher", name: "Researcher", blurb: "The story arc & highlights first", color: "#D9A441", order: ["journey", "picks", "originals", "moments", "about", "skills", "story"] },
 ];
 
 const totalEpisodes = seasons.reduce((n, s) => n + s.episodes.length, 0);

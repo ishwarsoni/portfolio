@@ -153,7 +153,7 @@ function MotionProcessingResults() {
     fontFamily: 'var(--font-mono)',
     fontSize: 'clamp(3.5rem, 6vw, 4.5rem)',
     fontWeight: 700,
-    color: '#38cfe8',
+    color: '#C9A227',
     lineHeight: 1,
     marginBottom: '16px',
   };
@@ -162,7 +162,7 @@ function MotionProcessingResults() {
     fontFamily: 'var(--font-serif)',
     fontSize: 'clamp(1.5rem, 2.5vw, 2rem)',
     fontWeight: 400,
-    color: '#eceef4',
+    color: '#F2EDE3',
     lineHeight: 1.2,
     marginBottom: '16px',
   };
@@ -171,7 +171,7 @@ function MotionProcessingResults() {
     fontFamily: 'var(--font-mono)',
     fontSize: 'clamp(1.75rem, 3vw, 2.25rem)',
     fontWeight: 600,
-    color: '#38cfe8',
+    color: '#C9A227',
     lineHeight: 1.1,
     marginBottom: '16px',
   };
@@ -180,7 +180,7 @@ function MotionProcessingResults() {
     fontFamily: 'var(--font-serif)',
     fontSize: 'clamp(1.25rem, 2vw, 1.75rem)',
     fontWeight: 400,
-    color: '#eceef4',
+    color: '#F2EDE3',
     lineHeight: 1.3,
     marginBottom: '16px',
   };
@@ -188,7 +188,7 @@ function MotionProcessingResults() {
   const descriptionStyle: React.CSSProperties = {
     fontFamily: 'var(--font-sans)',
     fontSize: '0.875rem',
-    color: '#9ba0ad',
+    color: '#C9C2B4',
     lineHeight: 1.6,
   };
 
@@ -197,7 +197,7 @@ function MotionProcessingResults() {
     fontSize: '11px',
     letterSpacing: '0.35em',
     textTransform: 'uppercase',
-    color: '#38cfe8',
+    color: '#C9A227',
     marginBottom: '16px',
   };
 

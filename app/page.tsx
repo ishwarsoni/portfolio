@@ -1,12 +1,12 @@
 import { Metadata } from "next";
-import SeriesExperience from "@/components/series/SeriesExperience";
+import WukongExperience from "@/components/wukong/WukongExperience";
 
 export const metadata: Metadata = {
-  title: "Ishwar Soni — AI Engineer | The Series",
+  title: "Ishwar Soni — AI Engineer",
   description:
-    "Ishwar Soni, AI Engineer — a cinematic, streaming-style portfolio. Applied AI, LLMs, RAG and machine learning, with experience in AI engineering and computer vision.",
+    "Ishwar Soni, AI Engineer — I build practical AI systems that turn complex data into useful intelligence. Applied AI, LLMs, RAG and machine learning, with experience in AI engineering and computer vision.",
 };
 
 export default function Home() {
-  return <SeriesExperience />;
+  return <WukongExperience />;
 }

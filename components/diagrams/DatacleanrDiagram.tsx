@@ -138,16 +138,16 @@ export function DatacleanrDiagram({
       >
         <defs>
           <linearGradient id="bg-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#06070b" />
-            <stop offset="100%" stopColor="#0b0c0e" />
+            <stop offset="0%" stopColor="#0A0908" />
+            <stop offset="100%" stopColor="#0A0908" />
           </linearGradient>
           <linearGradient id="signal-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#22d3ee" />
-            <stop offset="100%" stopColor="#a855f7" />
+            <stop offset="0%" stopColor="#E8C96A" />
+            <stop offset="100%" stopColor="#E89A8C" />
           </linearGradient>
           <linearGradient id="engine-bg" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#0b0d13" />
-            <stop offset="100%" stopColor="#12141d" />
+            <stop offset="0%" stopColor="#12100C" />
+            <stop offset="100%" stopColor="#1E1A13" />
           </linearGradient>
           <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur stdDeviation="3" result="coloredBlur" />
@@ -164,21 +164,21 @@ export function DatacleanrDiagram({
             </feMerge>
           </filter>
           <pattern id="grid-pattern" width="8" height="8" patternUnits="userSpaceOnUse">
-            <path d="M 8 0 L 0 0 0 8" fill="none" stroke="#12141d" strokeWidth="0.5" />
+            <path d="M 8 0 L 0 0 0 8" fill="none" stroke="#1E1A13" strokeWidth="0.5" />
           </pattern>
         </defs>
 
         {/* Outer Frame */}
         <rect width="760" height="520" fill="url(#bg-gradient)" rx="8" />
         <rect width="760" height="520" fill="url(#grid-pattern)" opacity="0.3" rx="8" />
-        <rect width="760" height="520" fill="none" stroke="#12141d" strokeWidth="1" rx="8" />
+        <rect width="760" height="520" fill="none" stroke="#1E1A13" strokeWidth="1" rx="8" />
 
         {/* TOP: Pipeline Stepper Flow (y = 40) */}
         <g className="pipeline-flow">
           <path
             d="M 80 40 L 680 40"
             fill="none"
-            stroke="#12141d"
+            stroke="#1E1A13"
             strokeWidth="2"
             strokeDasharray="8 6"
             opacity="0.5"
@@ -193,8 +193,8 @@ export function DatacleanrDiagram({
                   cx="0"
                   cy="0"
                   r="8"
-                  fill="#0b0d13"
-                  stroke="#1e2230"
+                  fill="#12100C"
+                  stroke="#2A251B"
                   strokeWidth="2"
                   filter="url(#glow)"
                 />
@@ -205,7 +205,7 @@ export function DatacleanrDiagram({
                   fontFamily="var(--font-mono)"
                   fontSize="8.5"
                   fontWeight={500}
-                  fill="#6b7280"
+                  fill="#A8A094"
                   letterSpacing="0.04em"
                 >
                   {label}
@@ -223,10 +223,10 @@ export function DatacleanrDiagram({
         {/* MIDDLE ROW: Data Cleaning Core (y = 80 to 250) */}
         {/* Left: Raw DataFrame Preview */}
         <g transform="translate(40, 80)">
-          <rect x="0" y="0" width="320" height="170" fill="#0b0d13" stroke="#12141d" strokeWidth="1" rx="6" />
-          <rect x="0" y="0" width="320" height="28" fill="#12141d" stroke="#12141d" strokeWidth="1" rx="6" />
+          <rect x="0" y="0" width="320" height="170" fill="#12100C" stroke="#1E1A13" strokeWidth="1" rx="6" />
+          <rect x="0" y="0" width="320" height="28" fill="#1E1A13" stroke="#1E1A13" strokeWidth="1" rx="6" />
           <text x="12" y="18" fontFamily="var(--font-mono)" fontSize="10" fontWeight={600} fill="#f87171">RAW DATAFRAME (DIRTY INPUT)</text>
-          <text x="308" y="18" textAnchor="end" fontFamily="var(--font-mono)" fontSize="9" fill="#6b7280">5 × 4</text>
+          <text x="308" y="18" textAnchor="end" fontFamily="var(--font-mono)" fontSize="9" fill="#A8A094">5 × 4</text>
 
           <g transform="translate(10, 36)">
             {RAW_PREVIEW.map((row, ri) =>
@@ -237,8 +237,8 @@ export function DatacleanrDiagram({
                     y="0"
                     width="70"
                     height="18"
-                    fill={ri === 0 ? "#12141d" : cell === null ? "#371d1d" : "#0b0d13"}
-                    stroke="#12141d"
+                    fill={ri === 0 ? "#1E1A13" : cell === null ? "#3A1F16" : "#12100C"}
+                    stroke="#1E1A13"
                     strokeWidth={0.5}
                   />
                   <text
@@ -248,7 +248,7 @@ export function DatacleanrDiagram({
                     fontFamily="var(--font-mono)"
                     fontSize={ri === 0 ? "8.5" : "8"}
                     fontWeight={ri === 0 ? 600 : 400}
-                    fill={ri === 0 ? "#a855f7" : cell === null ? "#f87171" : "#9ca3af"}
+                    fill={ri === 0 ? "#E89A8C" : cell === null ? "#f87171" : "#C9C2B4"}
                   >
                     {cell === null ? "NULL" : String(cell)}
                   </text>
@@ -259,15 +259,15 @@ export function DatacleanrDiagram({
 
           <g transform="translate(10, 150)" opacity={0.75}>
             <rect x="0" y="0" width="30" height="4" fill="#f87171" rx="2" opacity={0.5} />
-            <text x="38" y="7" fontFamily="var(--font-mono)" fontSize="7.5" fill="#6b7280">Missingness & outlier skew detected</text>
+            <text x="38" y="7" fontFamily="var(--font-mono)" fontSize="7.5" fill="#A8A094">Missingness & outlier skew detected</text>
           </g>
         </g>
 
         {/* Right: Cleaning Engine - 2x2 Grid */}
         <g transform="translate(380, 80)">
-          <rect x="0" y="0" width="340" height="170" fill="url(#engine-bg)" stroke="#22d3ee" strokeWidth="1" rx="6" filter="url(#soft-glow)" />
-          <rect x="0" y="0" width="340" height="28" fill="#12141d" stroke="#22d3ee" strokeWidth="1" rx="6" />
-          <text x="170" y="18" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="10" fontWeight={600} fill="#22d3ee">CLEANING ENGINE MODULES</text>
+          <rect x="0" y="0" width="340" height="170" fill="url(#engine-bg)" stroke="#E8C96A" strokeWidth="1" rx="6" filter="url(#soft-glow)" />
+          <rect x="0" y="0" width="340" height="28" fill="#1E1A13" stroke="#E8C96A" strokeWidth="1" rx="6" />
+          <text x="170" y="18" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="10" fontWeight={600} fill="#E8C96A">CLEANING ENGINE MODULES</text>
 
           <g transform="translate(12, 40)">
             {CLEANING_STAGES.map((stage, i) => {
@@ -277,12 +277,12 @@ export function DatacleanrDiagram({
               const y = row * 58;
               return (
                 <g key={stage.label} className="engine-stage" transform={`translate(${x}, ${y})`} opacity={0}>
-                  <rect x="0" y="0" width="148" height="48" fill="#0b0d13" stroke="#12141d" strokeWidth="1" rx="4" />
+                  <rect x="0" y="0" width="148" height="48" fill="#12100C" stroke="#1E1A13" strokeWidth="1" rx="4" />
                   <svg x="8" y="10" width="14" height="14" viewBox="0 0 24 24">
-                    <path d={stage.icon} fill="none" stroke="#22d3ee" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d={stage.icon} fill="none" stroke="#E8C96A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                  <text x="28" y="20" fontFamily="var(--font-sans)" fontSize="8.5" fontWeight={500} fill="#e5e7eb">{stage.label}</text>
-                  <text x="28" y="34" fontFamily="var(--font-mono)" fontSize="7.5" fill="#6b7280">stage 0{i + 1} pipeline</text>
+                  <text x="28" y="20" fontFamily="var(--font-sans)" fontSize="8.5" fontWeight={500} fill="#F2EDE3">{stage.label}</text>
+                  <text x="28" y="34" fontFamily="var(--font-mono)" fontSize="7.5" fill="#A8A094">stage 0{i + 1} pipeline</text>
                 </g>
               );
             })}
@@ -291,23 +291,23 @@ export function DatacleanrDiagram({
 
         {/* LOWER ROW: Validation & Clean Output DataFrame (y = 275 to 435) */}
         <g transform="translate(40, 275)">
-          <rect x="0" y="0" width="680" height="150" fill="#0b0d13" stroke="#12141d" strokeWidth="1" rx="6" />
-          <rect x="0" y="0" width="680" height="28" fill="#12141d" stroke="#12141d" strokeWidth="1" rx="6" />
-          <text x="12" y="18" fontFamily="var(--font-mono)" fontSize="10" fontWeight={600} fill="#22d3ee">VALIDATION & CLEAN OUTPUT</text>
+          <rect x="0" y="0" width="680" height="150" fill="#12100C" stroke="#1E1A13" strokeWidth="1" rx="6" />
+          <rect x="0" y="0" width="680" height="28" fill="#1E1A13" stroke="#1E1A13" strokeWidth="1" rx="6" />
+          <text x="12" y="18" fontFamily="var(--font-mono)" fontSize="10" fontWeight={600} fill="#E8C96A">VALIDATION & CLEAN OUTPUT</text>
 
           <g transform="translate(12, 38)">
-            <text x="0" y="10" fontFamily="var(--font-mono)" fontSize="8.5" fill="#22d3ee">✓</text>
-            <text x="14" y="10" fontFamily="var(--font-sans)" fontSize="8.5" fill="#9ca3af">Target dtype preserved</text>
-            <text x="170" y="10" fontFamily="var(--font-mono)" fontSize="8.5" fill="#22d3ee">✓</text>
-            <text x="184" y="10" fontFamily="var(--font-sans)" fontSize="8.5" fill="#9ca3af">Col order maintained</text>
-            <text x="340" y="10" fontFamily="var(--font-mono)" fontSize="8.5" fill="#22d3ee">✓</text>
-            <text x="354" y="10" fontFamily="var(--font-sans)" fontSize="8.5" fill="#9ca3af">Target values unchanged</text>
-            <text x="510" y="10" fontFamily="var(--font-mono)" fontSize="8.5" fill="#22d3ee">✓</text>
-            <text x="524" y="10" fontFamily="var(--font-sans)" fontSize="8.5" fill="#9ca3af">No all-NaN columns</text>
+            <text x="0" y="10" fontFamily="var(--font-mono)" fontSize="8.5" fill="#E8C96A">✓</text>
+            <text x="14" y="10" fontFamily="var(--font-sans)" fontSize="8.5" fill="#C9C2B4">Target dtype preserved</text>
+            <text x="170" y="10" fontFamily="var(--font-mono)" fontSize="8.5" fill="#E8C96A">✓</text>
+            <text x="184" y="10" fontFamily="var(--font-sans)" fontSize="8.5" fill="#C9C2B4">Col order maintained</text>
+            <text x="340" y="10" fontFamily="var(--font-mono)" fontSize="8.5" fill="#E8C96A">✓</text>
+            <text x="354" y="10" fontFamily="var(--font-sans)" fontSize="8.5" fill="#C9C2B4">Target values unchanged</text>
+            <text x="510" y="10" fontFamily="var(--font-mono)" fontSize="8.5" fill="#E8C96A">✓</text>
+            <text x="524" y="10" fontFamily="var(--font-sans)" fontSize="8.5" fill="#C9C2B4">No all-NaN columns</text>
           </g>
 
           <g transform="translate(12, 58)">
-            <line x1="0" y1="0" x2="656" y2="0" stroke="#12141d" strokeWidth="1" opacity="0.6" />
+            <line x1="0" y1="0" x2="656" y2="0" stroke="#1E1A13" strokeWidth="1" opacity="0.6" />
           </g>
 
           <g transform="translate(12, 68)">
@@ -320,7 +320,7 @@ export function DatacleanrDiagram({
                   fontFamily="var(--font-mono)"
                   fontSize="8"
                   fontWeight={600}
-                  fill="#a855f7"
+                  fill="#E89A8C"
                 >
                   {cell}
                 </text>
@@ -335,7 +335,7 @@ export function DatacleanrDiagram({
                   textAnchor="middle"
                   fontFamily="var(--font-mono)"
                   fontSize="8"
-                  fill="#9ca3af"
+                  fill="#C9C2B4"
                 >
                   {String(cell)}
                 </text>
@@ -346,12 +346,12 @@ export function DatacleanrDiagram({
 
         {/* BOTTOM ROW: Stack & Metrics (y = 450 to 500) */}
         <g transform="translate(40, 455)">
-          <text x="0" y="16" fontFamily="var(--font-mono)" fontSize="8.5" fontWeight={500} fill="#6b7280" letterSpacing="0.06em">STACK:</text>
+          <text x="0" y="16" fontFamily="var(--font-mono)" fontSize="8.5" fontWeight={500} fill="#A8A094" letterSpacing="0.06em">STACK:</text>
           <g transform="translate(50, 0)">
             {TECH_STACK.map((tech, i) => (
               <g key={tech} transform={`translate(${i * 100}, 0)`}>
-                <rect x="0" y="0" width="92" height="22" rx="3" fill="#12141d" stroke="#1e2230" strokeWidth="1" />
-                <text x="46" y="14" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="8.5" fill="#9ca3af">{tech}</text>
+                <rect x="0" y="0" width="92" height="22" rx="3" fill="#1E1A13" stroke="#2A251B" strokeWidth="1" />
+                <text x="46" y="14" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="8.5" fill="#C9C2B4">{tech}</text>
               </g>
             ))}
           </g>
@@ -368,7 +368,7 @@ export function DatacleanrDiagram({
                 fontFamily="var(--font-mono)"
                 fontSize="14"
                 fontWeight={700}
-                fill="#e5e7eb"
+                fill="#F2EDE3"
               >
                 {metric.value}
               </text>
@@ -378,7 +378,7 @@ export function DatacleanrDiagram({
                 fontFamily="var(--font-sans)"
                 fontSize="8"
                 fontWeight={500}
-                fill="#6b7280"
+                fill="#A8A094"
                 letterSpacing="0.08em"
               >
                 {metric.label}
