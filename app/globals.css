@@ -890,23 +890,30 @@ html.lenis body {
 /* === WUKONG HOMEPAGE — reveal + hero entrance (transform/opacity only) === */
 .wk-reveal {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(28px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .wk-reveal.wk-visible {
   opacity: 1;
   transform: none;
 }
 @keyframes wk-fade-up {
-  from { opacity: 0; transform: translateY(24px); }
+  from { opacity: 0; transform: translateY(32px); }
   to { opacity: 1; transform: translateY(0); }
 }
+/* Hero entrance: delayed past the intro splash (which fades at ~0.8s)
+   so the user actually SEES it. Previously the 0.9s entrance ran
+   underneath the splash and was already finished when the splash lifted.
+   --wk-in-delay staggers each line; the 1.2s base clears the splash.
+   Pure CSS, so it still runs even if JS never fires. */
 .wk-hero-in {
-  animation: wk-fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  opacity: 0;
+  animation: wk-fade-up 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(1.2s + var(--wk-in-delay, 0ms));
 }
 @media (prefers-reduced-motion: reduce) {
   .wk-reveal { opacity: 1; transform: none; transition: none; }
-  .wk-hero-in { animation: none; }
+  .wk-hero-in { animation: none; opacity: 1; }
 }
 
 /* === WUKONG PREVIEW PORT — brush/CJK fonts, hero, marquee, intro, progress === */
@@ -932,11 +939,11 @@ html.lenis body {
   z-index: 0;
   background: url("/hero-ink.webp") center center / cover no-repeat;
   will-change: transform;
-  animation: wk-hero-zoom 26s ease-in-out infinite alternate;
+  animation: wk-hero-zoom 20s ease-in-out infinite alternate;
 }
 @keyframes wk-hero-zoom {
   from { transform: scale(1); }
-  to { transform: scale(1.08); }
+  to { transform: scale(1.12); }
 }
 
 /* Dark shade over the left of the hero so the copy stays readable. */
@@ -963,7 +970,7 @@ html.lenis body {
 .wk-marquee-track {
   display: flex;
   width: max-content;
-  animation: wk-marquee 30s linear infinite;
+  animation: wk-marquee 18s linear infinite;
 }
 @keyframes wk-marquee {
   to { transform: translateX(-50%); }
@@ -1067,14 +1074,14 @@ html.lenis body {
   width: min(38vw, 340px);
   height: min(38vw, 340px);
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(201, 162, 39, 0.28) 0%, rgba(201, 162, 39, 0.08) 45%, transparent 70%);
+  background: radial-gradient(circle, rgba(201, 162, 39, 0.42) 0%, rgba(201, 162, 39, 0.16) 45%, transparent 70%);
   pointer-events: none;
   z-index: 1;
-  animation: wk-sun-pulse 6s ease-in-out infinite;
+  animation: wk-sun-pulse 4s ease-in-out infinite;
 }
 @keyframes wk-sun-pulse {
-  0%, 100% { opacity: 0.55; transform: scale(1); }
-  50% { opacity: 0.9; transform: scale(1.06); }
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.18); }
 }
 
 /* Skills marquee: pause on hover (fine pointers only). */
@@ -1109,6 +1116,19 @@ html.lenis body {
   }
 }
 
+/* Cards on touch/keyboard too: :active fires on tap, :focus-visible on
+   keyboard. Previously the lift existed only for fine-pointer hover,
+   so on mobile (touch) cards never visibly reacted. */
+.wk-card:active,
+.wk-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: rgba(201, 162, 39, 0.6);
+  box-shadow: 0 18px 40px -18px rgba(201, 162, 39, 0.45);
+}
+.wk-card:active .wk-cjk {
+  transform: rotate(-6deg) scale(1.08);
+}
+
 /* Buttons: subtle shine sweep on hover (fine pointers only).
    Position/overflow only — colours and padding are untouched. */
 .btn-primary,
@@ -1136,6 +1156,11 @@ html.lenis body {
     left: 130%;
   }
 }
+/* Shine also fires on tap (:active), so touch users see it. */
+.btn-primary:active::after,
+.btn-ghost:active::after {
+  left: 130%;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .wk-sun-glow {
@@ -1145,7 +1170,8 @@ html.lenis body {
   .wk-card .wk-cjk {
     transition: none;
   }
-  .wk-card:hover {
+  .wk-card:hover,
+  .wk-card:active {
     transform: none;
     box-shadow: none;
   }

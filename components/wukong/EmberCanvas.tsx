@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 /**
  * Light ember-particle canvas for the hero only.
- * Capped particle count (14 on small screens, 26 otherwise), DPR capped
+ * Capped particle count (20 on small screens, 36 otherwise), DPR capped
  * at 1.5, transform-free canvas drawing, paused when the hero scrolls
  * off-screen or the tab is hidden, and fully disabled when the user
  * prefers reduced motion.
@@ -25,17 +25,17 @@ export default function EmberCanvas({ className }: { className?: string }) {
     let running = false;
     let visible = true;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const count = window.innerWidth < 640 ? 14 : 26;
+    const count = window.innerWidth < 640 ? 20 : 36;
 
     const seed = () => {
       const rect = canvas.getBoundingClientRect();
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * rect.width,
         y: Math.random() * rect.height,
-        r: Math.random() * 1.8 + 0.8,
-        speed: Math.random() * 0.25 + 0.08,
-        drift: (Math.random() - 0.5) * 0.2,
-        alpha: Math.random() * 0.5 + 0.25,
+        r: Math.random() * 2.2 + 1.0,
+        speed: Math.random() * 0.55 + 0.25,
+        drift: (Math.random() - 0.5) * 0.3,
+        alpha: Math.random() * 0.55 + 0.35,
       }));
     };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import EmberCanvas from "./EmberCanvas";
 
@@ -47,6 +47,7 @@ function CountUp({ target, suffix }: { target: number; suffix: string }) {
   const [value, setValue] = useState(0);
   const [done, setDone] = useState(false);
 
+  const startedRef = useRef(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -59,30 +60,45 @@ function CountUp({ target, suffix }: { target: number; suffix: string }) {
       return;
     }
     let raf = 0;
+    // Slower (1500ms, was 900ms) so the count is actually seen.
+    const start = () => {
+      if (startedRef.current) return;
+      startedRef.current = true;
+      const startTime = performance.now();
+      const duration = 1500;
+      const tick = (now: number) => {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setValue(Math.round(target * eased));
+        if (progress < 1) {
+          raf = requestAnimationFrame(tick);
+        } else {
+          setDone(true);
+        }
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    // Earlier trigger: threshold 0.15 (was 0.4) so it starts as soon
+    // as the stats row peeks into view.
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         io.disconnect();
-        const start = performance.now();
-        const duration = 900;
-        const tick = (now: number) => {
-          const progress = Math.min((now - start) / duration, 1);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          setValue(Math.round(target * eased));
-          if (progress < 1) {
-            raf = requestAnimationFrame(tick);
-          } else {
-            setDone(true);
-          }
-        };
-        raf = requestAnimationFrame(tick);
+        start();
       },
-      { threshold: 0.4 },
+      { threshold: 0.15, rootMargin: "0px 0px -10% 0px" },
     );
     io.observe(el);
+    // Fallback: if the observer never fires (slow device, element
+    // already in view at mount), start once it is visibly on screen.
+    const fallback = window.setTimeout(() => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) start();
+    }, 2500);
     return () => {
       io.disconnect();
       cancelAnimationFrame(raf);
+      window.clearTimeout(fallback);
     };
   }, [target]);
 
@@ -285,14 +301,14 @@ export default function WukongExperience() {
   const cloudARef = useRef<HTMLDivElement>(null);
   const cloudBRef = useRef<HTMLDivElement>(null);
 
-  // Intro splash (as in the preview): auto-dismisses after ~1.15s,
+  // Intro splash (as in the preview): auto-dismisses after ~0.8s,
   // click dismisses, and it never renders under prefers-reduced-motion.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // State updates happen inside callbacks only (never synchronously
     // in the effect body) so no cascading render is triggered.
     const raf = window.requestAnimationFrame(() => setShowIntro(true));
-    const t = window.setTimeout(() => setIntroDone(true), 1150);
+    const t = window.setTimeout(() => setIntroDone(true), 800);
     return () => {
       window.cancelAnimationFrame(raf);
       window.clearTimeout(t);
@@ -331,15 +347,13 @@ export default function WukongExperience() {
         if (progressRef.current) {
           progressRef.current.style.width = `${h > 0 ? (y / h) * 100 : 0}%`;
         }
-        // Hero background parallax: desktop + fine pointer only. The
-        // translate goes on a wrapper so it never fights the bg zoom
-        // animation (which animates the inner element's transform).
-        if (
-          parallaxRef.current &&
-          y < window.innerHeight &&
-          window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)").matches
-        ) {
-          parallaxRef.current.style.transform = `translateY(${y * 0.18}px)`;
+        // Hero background parallax: all devices (was desktop + fine
+        // pointer only, so mobile never saw it). Gentler 0.12x so it
+        // stays subtle on small screens. The translate goes on a
+        // wrapper so it never fights the bg zoom animation (which
+        // animates the inner element's transform).
+        if (parallaxRef.current && y < window.innerHeight) {
+          parallaxRef.current.style.transform = `translateY(${y * 0.12}px)`;
         }
         if (y < window.innerHeight * 1.2) {
           if (cloudARef.current) {
@@ -376,7 +390,7 @@ export default function WukongExperience() {
         ? Array.from(target.parentElement.querySelectorAll(".wk-reveal"))
         : [target];
       const idx = siblings.indexOf(target);
-      target.style.transitionDelay = `${Math.min(Math.max(idx, 0), 3) * 80}ms`;
+      target.style.transitionDelay = `${Math.min(Math.max(idx, 0), 3) * 120}ms`;
     });
     const io = new IntersectionObserver(
       (entries) => {
@@ -394,10 +408,17 @@ export default function WukongExperience() {
       { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
     );
     els.forEach((el) => io.observe(el));
-    const fallback = window.setTimeout(
-      () => els.forEach((el) => el.classList.add("wk-visible")),
-      2500,
-    );
+    // Safety fallback: only reveal elements already on screen, so a
+    // stalled observer can never hide above-fold content — but
+    // below-fold sections keep their reveal for when they scroll in.
+    const fallback = window.setTimeout(() => {
+      els.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top < window.innerHeight && r.bottom > 0) {
+          el.classList.add("wk-visible");
+        }
+      });
+    }, 2500);
     return () => {
       io.disconnect();
       window.clearTimeout(fallback);
@@ -461,7 +482,7 @@ export default function WukongExperience() {
           aria-hidden="true"
           className="absolute inset-0 bg-[radial-gradient(55%_50%_at_30%_20%,rgba(201,162,39,0.12),transparent_70%),radial-gradient(45%_45%_at_85%_75%,rgba(185,28,28,0.08),transparent_70%)]"
         />
-        <EmberCanvas className="absolute inset-0 h-full w-full opacity-70" />
+        <EmberCanvas className="absolute inset-0 h-full w-full opacity-90" />
         <div
           aria-hidden="true"
           ref={cloudARef}
@@ -495,29 +516,29 @@ export default function WukongExperience() {
           <p className="wk-hero-in mb-4 text-[15px] font-medium uppercase tracking-[0.22em] text-gold-light">
             Udaipur, India
           </p>
-          <h1 className="wk-hero-in font-brush leading-[1.04] text-bone [animation-delay:80ms] [font-size:clamp(3.4rem,11.5vw,7.2rem)] [text-shadow:0_4px_34px_rgba(0,0,0,0.85)]">
+          <h1 className="wk-hero-in font-brush leading-[1.04] text-bone [font-size:clamp(3.4rem,11.5vw,7.2rem)] [text-shadow:0_4px_34px_rgba(0,0,0,0.85)]" style={{ "--wk-in-delay": "80ms" } as CSSProperties}>
             Ishwar
             <br />
             Soni
           </h1>
           <svg
             aria-hidden="true"
-            className="wk-hero-in mt-3 h-[14px] w-[340px] max-w-full [animation-delay:160ms]"
+            className="wk-hero-in mt-3 h-[14px] w-[340px] max-w-full" style={{ "--wk-in-delay": "160ms" } as CSSProperties}
             viewBox="0 0 340 14"
             fill="none"
           >
             <path d="M4 9 C 80 3, 180 12, 336 6" stroke="#C9A227" strokeWidth="2" />
           </svg>
-          <p className="wk-hero-in mt-4 max-w-[34rem] text-[clamp(1.15rem,2.6vw,1.45rem)] font-semibold leading-snug text-white [animation-delay:240ms]">
+          <p className="wk-hero-in mt-4 max-w-[34rem] text-[clamp(1.15rem,2.6vw,1.45rem)] font-semibold leading-snug text-white" style={{ "--wk-in-delay": "240ms" } as CSSProperties}>
             AI Engineer Intern — RAG Systems, LLM Applications &amp; Computer Vision
           </p>
-          <p className="wk-hero-in mt-3 max-w-[34rem] text-[18px] leading-[1.7] text-[#cfc6ae] [animation-delay:320ms]">
+          <p className="wk-hero-in mt-3 max-w-[34rem] text-[18px] leading-[1.7] text-[#cfc6ae]" style={{ "--wk-in-delay": "320ms" } as CSSProperties}>
             B.Tech Computer Science student specialising in retrieval-augmented
             generation, large language model applications, and computer vision.
             Currently interning at Cosmos Consultant, building AI features for a
             production product.
           </p>
-          <div className="wk-hero-in mt-8 flex flex-wrap items-center gap-4 [animation-delay:400ms]">
+          <div className="wk-hero-in mt-8 flex flex-wrap items-center gap-4" style={{ "--wk-in-delay": "400ms" } as CSSProperties}>
             <a href="#chapters" className="btn-primary px-7 py-3.5 text-sm font-bold tracking-wide">
               View Projects
             </a>
