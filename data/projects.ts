@@ -137,6 +137,96 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: "morning-briefing-agent",
+    title: "Morning Briefing Agent",
+    subtitle: "Personal Hinglish Morning Briefing — Multi-Agent System",
+    category: "Applied AI / Multi-Agent",
+    period: "2026",
+    role: "Solo Developer",
+    challenge: "Morning news apps send the same newsletter to everyone. None gives a Hinglish briefing, none tracks India jobs and internships, and none combines news with the day's tasks. A personal 7am briefing needs per-person story selection, freshness checks, and a delivery channel that works without a paid server.",
+    strategy: "Google News RSS (free) → Research Agent (parallel fetch, dedup) → Guardrail Agent (Trust Score 0-100, only last 7 days) → Personalizer (Jobs +10 boost, Trust rank, top 5) → Summarizer (Gemini 2-line Hinglish summary, template fallback) → Human approval → Telegram delivery at 7am via GitHub Actions. Streamlit dashboard for live briefing, config in YAML, 18 unit tests.",
+    process: [
+      {
+        step: 1,
+        title: "Research Agent",
+        detail: "Fetch 13 interests from 15 Google News RSS feeds in parallel (ThreadPoolExecutor, 3.2s for 89 stories). Deduplicate by title, 30-minute caching on the dashboard. No paid news API — RSS is free and needs no key.",
+        visual: "rss-parallel-fetch"
+      },
+      {
+        step: 2,
+        title: "Guardrail Agent",
+        detail: "Trust Score 0-100 per story: missing source -30, missing date -20, old news -25, sensational claim -30. Drop stories older than 7 days — an August story must never appear in a December briefing.",
+        visual: "trust-score"
+      },
+      {
+        step: 3,
+        title: "Personalizer + Human Approval",
+        detail: "Jobs get a +10 boost, stories rank by Trust, top 5 are picked. The user approves stories before the briefing is final — the agent suggests, the human decides.",
+        visual: "human-in-the-loop"
+      },
+      {
+        step: 4,
+        title: "Summarizer Agent",
+        detail: "Gemini 2.5-flash-lite writes a 2-line Hinglish summary: line 1 what happened, line 2 exactly 'Tere liye kyun: ...'. If the LLM fails, a template summary is used — the app never crashes. Eval on 19 real stories: Gemini 2.63/3 vs template 2.16/3.",
+        visual: "hinglish-summary"
+      },
+      {
+        step: 5,
+        title: "7am Delivery",
+        detail: "GitHub Actions runs daily at 01:30 UTC (07:00 IST): tests first, then the briefing is built and sent to Telegram in parts (Telegram's 4096-char limit). Email txt and WhatsApp-ready 1000-char chunks are saved as files. No server to keep awake — Streamlit Cloud sleeps after 12h, so delivery never depends on it.",
+        visual: "telegram-delivery"
+      },
+      {
+        step: 6,
+        title: "Hardening",
+        detail: "Interests, RSS queries and why-lines live in config/interests.yaml, not in code. 18 unit tests cover every agent (mocked fetch, no network). Logging to logs/daily_briefing.log and cost log to logs/briefing_log.csv. Security check: .env is git-ignored, zero key traces in git history.",
+        visual: "config-tests-logging"
+      },
+    ],
+    decisions: [
+      {
+        decision: "Gemini free tier over GPT-4o-mini",
+        context: "Summaries need an LLM, but the project must start at ₹0",
+        options: ["GPT-4o-mini (~₹15/month/user)", "Gemini 2.5-flash-lite free tier", "Template only"],
+        chosen: "Gemini 2.5-flash-lite (fallback 3.5-flash-lite)",
+        rationale: "Free tier covers 1 user at ₹0; GPT-4o-mini would cost ~₹15/month per user. Template fallback keeps the app working when the LLM fails."
+      },
+      {
+        decision: "Telegram first, WhatsApp later",
+        context: "Morning delivery needs a free, reliable channel",
+        options: ["WhatsApp Cloud API (₹0.86/message)", "Telegram Bot API (free)", "Email only"],
+        chosen: "Telegram Bot API first, WhatsApp-ready text as files",
+        rationale: "Telegram is free with no per-message cost; WhatsApp Marketing costs ₹0.86/message in India. WhatsApp moves to v3 when users grow."
+      },
+      {
+        decision: "GitHub Actions over Streamlit for 7am delivery",
+        context: "The briefing must arrive at 7am even if nobody opened the app",
+        options: ["Streamlit Cloud (sleeps after 12h)", "GitHub Actions cron", "Paid always-on host ($5-7/month)"],
+        chosen: "GitHub Actions cron (01:30 UTC = 07:00 IST)",
+        rationale: "Free, reliable, and independent of the dashboard's sleep state. Streamlit stays the dashboard only."
+      },
+      {
+        decision: "Config in YAML, not hardcoded",
+        context: "Adding a new interest should not need a code change",
+        options: ["Hardcoded dicts in code", "config/interests.yaml", "Database"],
+        chosen: "config/interests.yaml (PyYAML, with hardcoded fallback)",
+        rationale: "One YAML block adds an interest; the app still works if the file or PyYAML is missing."
+      },
+    ],
+    stack: ["Python", "Streamlit", "Gemini 2.5-flash-lite", "Google News RSS", "GitHub Actions", "Telegram Bot API", "PyYAML", "pytest", "ThreadPoolExecutor"],
+    links: {
+      github: "https://github.com/ishwarsoni/morning-briefing-agent",
+      demo: "https://morning-briefing-agent.streamlit.app/",
+    },
+    metrics: [
+      { label: "Interests", value: "13", context: "AI News, Jobs, Cricket, UPSC custom + 9 more" },
+      { label: "Fetch Speed", value: "89 stories / 3.2s", context: "15 RSS feeds, parallel fetch" },
+      { label: "Eval Score", value: "Gemini 2.63/3", context: "19 real stories vs template 2.16/3" },
+      { label: "Tests", value: "18/18 pass", context: "Unit tests per agent, run in CI" },
+      { label: "Cost", value: "₹0", context: "RSS free + Gemini free tier + GitHub Actions free" },
+    ],
+  },
+  {
     slug: "datacleanr",
     title: "Datacleanr",
     subtitle: "ML Data Cleaning Framework",
