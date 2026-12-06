@@ -301,14 +301,14 @@ export default function WukongExperience() {
   const cloudARef = useRef<HTMLDivElement>(null);
   const cloudBRef = useRef<HTMLDivElement>(null);
 
-  // Intro splash (as in the preview): auto-dismisses after ~0.8s,
+  // Intro splash (as in the preview): auto-dismisses after ~2.5s,
   // click dismisses, and it never renders under prefers-reduced-motion.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // State updates happen inside callbacks only (never synchronously
     // in the effect body) so no cascading render is triggered.
     const raf = window.requestAnimationFrame(() => setShowIntro(true));
-    const t = window.setTimeout(() => setIntroDone(true), 800);
+    const t = window.setTimeout(() => setIntroDone(true), 2500);
     return () => {
       window.cancelAnimationFrame(raf);
       window.clearTimeout(t);

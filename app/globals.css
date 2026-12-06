@@ -901,15 +901,15 @@ html.lenis body {
   from { opacity: 0; transform: translateY(32px); }
   to { opacity: 1; transform: translateY(0); }
 }
-/* Hero entrance: delayed past the intro splash (which fades at ~0.8s)
+/* Hero entrance: delayed past the intro splash (which fades at ~2.5s)
    so the user actually SEES it. Previously the 0.9s entrance ran
    underneath the splash and was already finished when the splash lifted.
-   --wk-in-delay staggers each line; the 1.2s base clears the splash.
+   --wk-in-delay staggers each line; the 2.9s base clears the splash.
    Pure CSS, so it still runs even if JS never fires. */
 .wk-hero-in {
   opacity: 0;
   animation: wk-fade-up 1s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(1.2s + var(--wk-in-delay, 0ms));
+  animation-delay: calc(2.9s + var(--wk-in-delay, 0ms));
 }
 @media (prefers-reduced-motion: reduce) {
   .wk-reveal { opacity: 1; transform: none; transition: none; }
