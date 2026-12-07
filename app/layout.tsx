@@ -86,7 +86,7 @@ export const metadata: Metadata = {
       "B.Tech Computer Science student specialising in retrieval-augmented generation, large language model applications, and computer vision. Currently interning at Cosmos Consultant, building AI features for a production product.",
     images: [
       {
-        url: "/og-image.png?v=2",
+        url: "/og-image.jpg?v=2",
         width: 1200,
         height: 630,
         alt: "Ishwar Soni — AI Engineer Intern",
@@ -98,7 +98,7 @@ export const metadata: Metadata = {
     title: "Ishwar Soni — AI Engineer Intern | Portfolio",
     description:
       "B.Tech Computer Science student specialising in retrieval-augmented generation, large language model applications, and computer vision. Currently interning at Cosmos Consultant.",
-    images: ["/og-image.png?v=2"],
+    images: ["/og-image.jpg?v=2"],
   },
 };
 
