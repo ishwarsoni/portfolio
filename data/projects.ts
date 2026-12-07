@@ -139,12 +139,12 @@ export const projects: Project[] = [
   {
     slug: "morning-briefing-agent",
     title: "Morning Briefing Agent",
-    subtitle: "Personal Hinglish Morning Briefing — Multi-Agent System",
+    subtitle: "My own 7am briefing, used every day — Multi-Agent System",
     category: "Applied AI / Multi-Agent",
     period: "2026",
     role: "Solo Developer",
-    challenge: "Morning news apps send the same newsletter to everyone. None gives a Hinglish briefing, none tracks India jobs and internships, and none combines news with the day's tasks. A personal 7am briefing needs per-person story selection, freshness checks, and a delivery channel that works without a paid server.",
-    strategy: "Google News RSS (free) → Research Agent (parallel fetch, dedup) → Guardrail Agent (Trust Score 0-100, only last 7 days) → Personalizer (Jobs +10 boost, Trust rank, top 5) → Summarizer (Gemini 2-line Hinglish summary, template fallback) → Human approval → Telegram delivery at 7am via GitHub Actions. Streamlit dashboard for live briefing, config in YAML, 18 unit tests.",
+    challenge: "I wanted a 5-minute Hinglish briefing every morning — only the most important news, not a 50-story newsletter. Existing apps send the same issue to everyone, none gives a Hinglish briefing, none tracks India jobs and internships. A personal 7am briefing needs per-person story selection, freshness checks, and a delivery channel that works without a paid server.",
+    strategy: "Google News RSS (free) → Research Agent (parallel fetch, dedup) → Guardrail Agent (Trust Score 0-100, only last 7 days) → Personalizer (interest order, Trust 90+ only, 3-10 stories) → Summarizer (Gemini 2-line Hinglish summary, template fallback) → Human approval → Telegram delivery at 7am via GitHub Actions. Streamlit dashboard for live briefing, config in YAML, 38 unit tests.",
     process: [
       {
         step: 1,
@@ -161,7 +161,7 @@ export const projects: Project[] = [
       {
         step: 3,
         title: "Personalizer + Human Approval",
-        detail: "Jobs get a +10 boost, stories rank by Trust, top 5 are picked. The user approves stories before the briefing is final — the agent suggests, the human decides.",
+        detail: "Stories rank by Trust and only Trust 90+ are picked (3-10, never a fixed 5). The user approves stories before the briefing is final — the agent suggests, the human decides.",
         visual: "human-in-the-loop"
       },
       {
@@ -179,7 +179,7 @@ export const projects: Project[] = [
       {
         step: 6,
         title: "Hardening",
-        detail: "Interests, RSS queries and why-lines live in config/interests.yaml, not in code. 18 unit tests cover every agent (mocked fetch, no network). Logging to logs/daily_briefing.log and cost log to logs/briefing_log.csv. Security check: .env is git-ignored, zero key traces in git history.",
+        detail: "Interests, RSS queries and why-lines live in config/interests.yaml, not in code. 38 unit tests cover every agent (mocked fetch, no network). Logging to logs/daily_briefing.log and cost log to logs/briefing_log.csv. Security check: .env is git-ignored, zero key traces in git history.",
         visual: "config-tests-logging"
       },
     ],
@@ -222,121 +222,8 @@ export const projects: Project[] = [
       { label: "Interests", value: "13", context: "AI News, Jobs, Cricket, UPSC custom + 9 more" },
       { label: "Fetch Speed", value: "89 stories / 3.2s", context: "15 RSS feeds, parallel fetch" },
       { label: "Eval Score", value: "Gemini 2.63/3", context: "19 real stories vs template 2.16/3" },
-      { label: "Tests", value: "18/18 pass", context: "Unit tests per agent, run in CI" },
+      { label: "Tests", value: "38/38 pass", context: "Unit tests per agent, run in CI" },
       { label: "Cost", value: "₹0", context: "RSS free + Gemini free tier + GitHub Actions free" },
-    ],
-  },
-  {
-    slug: "datacleanr",
-    title: "Datacleanr",
-    subtitle: "ML Data Cleaning Framework",
-    category: "ML Engineering / Data Quality",
-    period: "2024–2025",
-    role: "Solo Developer",
-    challenge: "Real-world ML datasets contain missing values, outliers, skewed distributions, redundant features, and dirty placeholders. Manual preprocessing is inconsistent, time-consuming, and risks data leakage and target corruption.",
-    strategy: "Defensive orchestrated pipeline: Analyze → Missing values (drop >40%, median/mode fill) → Text standardization (dirty placeholders → NA) → Duplicate removal → Datatype conversion (₹, %, commas) → Correlation reduction (|r|>0.9, no cascade) → Column selection (constants, high-cardinality, high-missing) → Outliers (IQR cap/remove) → Skewness (signed log/sqrt, only if improves) → Integrity guards → Structured report. Target column NEVER modified in clean(); separate handle_target().",
-    process: [
-      {
-        step: 1,
-        title: "Analyze",
-        detail: "Read-only dataset profiling: missing percentages, unique ratios, column kinds (numeric/text/categorical), correlation candidates, high-cardinality detection, constant columns, ID column detection.",
-        visual: "profiling-report"
-      },
-      {
-        step: 2,
-        title: "Missing Values",
-        detail: "Normalize dirty placeholders (n/a, na, -, ??) → NA. Drop columns >40% missing (target excluded). Numeric: median fill. Categorical: robust mode fill. Target column: NEVER modified.",
-        visual: "missing-strategies"
-      },
-      {
-        step: 3,
-        title: "Text Standardization",
-        detail: "Replace dirty strings (n/a, na, -, '', unknown, ??) with pd.NA. Target column excluded from standardization.",
-        visual: "text-standardization"
-      },
-      {
-        step: 4,
-        title: "Duplicates",
-        detail: "Remove exact duplicate rows. Target column excluded from duplicate detection. Safety guard: rollback if >30% row loss.",
-        visual: "duplicates"
-      },
-      {
-        step: 5,
-        title: "Datatypes",
-        detail: "Smart conversion: currency (₹), percentages, comma-separated numbers. Coerce errors to NA. Target column excluded. Track converted columns.",
-        visual: "datatypes"
-      },
-      {
-        step: 6,
-        title: "Correlation Reduction",
-        detail: "Pearson |r| > 0.9 on numeric columns. Drop one per pair (target excluded). No cascade deletion. Max 25% column loss at clean stage enforced.",
-        visual: "correlation-reduction"
-      },
-      {
-        step: 7,
-        title: "Column Selection",
-        detail: "Drop constant columns, high-cardinality ID columns (>90% unique), high-missing (>40%). Conservative: max 25% column loss at this stage. Target excluded.",
-        visual: "column-selection"
-      },
-      {
-        step: 8,
-        title: "Outliers",
-        detail: "IQR method (Q1-1.5IQR, Q3+1.5IQR). Strategy: cap (clip) or remove rows. Warn if >20% values capped per column. Target excluded. Fallback to cap if remove fails.",
-        visual: "outlier-methods"
-      },
-      {
-        step: 9,
-        title: "Skewness",
-        detail: "Threshold |skew| > 1.0. Signed log1p or sqrt (handles negatives). Only apply if transformation improves skew. Target: NEVER. Skip if non-finite generated or skew not improved.",
-        visual: "skew-transforms"
-      },
-      {
-        step: 10,
-        title: "Integrity Guards & Report",
-        detail: "Hard guards: target column present, ≥1 column, unique names, target dtype/values unchanged, index unique, column order. Safety mode: rollback if >30% row/col loss per step. Structured JSON report with per-step metadata.",
-        visual: "pipeline-report"
-      },
-    ],
-    decisions: [
-      {
-        decision: "Target column NEVER modified in clean()",
-        context: "Filling or modifying target values introduces bias and label corruption in ML workflows",
-        options: ["Auto-handle target in clean()", "Separate handle_target()", "User handles manually"],
-        chosen: "Separate handle_target() function",
-        rationale: "Ensures full user control over label processing; clean() remains pure feature engineering; explicit target handling prevents silent label corruption"
-      },
-      {
-        decision: "Signed log1p for skewness",
-        context: "Real-world features contain negative values; standard log fails",
-        options: ["Log (positive only)", "Box-Cox", "Yeo-Johnson", "Signed log1p / sqrt"],
-        chosen: "Signed log1p (np.sign * log1p(|x|)) or signed sqrt",
-        rationale: "Handles positive, negative, and mixed values safely; no parameter tuning; deterministic; improves skew for heavy-tailed distributions"
-      },
-      {
-        decision: "Correlation reduction without cascade deletion",
-        context: "Aggressive correlation removal can delete useful features in chains",
-        options: ["Cascade deletion", "Single-pass pair removal", "VIF-based", "PCA"],
-        chosen: "Single-pass pair removal (|r|>0.9, drop one per pair)",
-        rationale: "Prevents cascade feature loss; conservative; validated 0 datasets above 25% clean-stage column loss; keeps interpretability"
-      },
-      {
-        decision: "Safety mode with per-step rollback",
-        context: "Aggressive cleaning steps can silently destroy data",
-        options: ["No guards", "Global threshold", "Per-step rollback with warning", "User confirmation per step"],
-        chosen: "Per-step rollback: if row/col loss >30%, revert step and warn",
-        rationale: "Prevents silent data destruction; non-blocking (continues with original); visible warnings; safe_mode toggle for expert users"
-      },
-    ],
-    stack: ["Python", "Pandas", "NumPy", "Scikit-learn", "Jupyter", "YAML"],
-    links: {
-      github: "https://github.com/ishwarsoni/datacleaner",
-      demo: undefined,
-    },
-    metrics: [
-      { label: "Datasets Validated", value: "50", context: "Ames Housing, Iris, Breast Cancer, synthetic, edge cases" },
-      { label: "Failures", value: "0", context: "0 target corruption across all scenarios" },
-      { label: "Pipeline Stages", value: "10", context: "Analyze → Missing → Text → Dupes → Types → Corr → ColSel → Outliers → Skew → Guard" },
-      { label: "Safety", value: "Per-step rollback", context: "30% row/col loss threshold with warnings" },
     ],
   },
   {
@@ -517,4 +404,4 @@ decisions: [
   },
 ];
 
-export const homeProjects = projects.slice(0, 2); // OncoLink and Datacleanr for homepage
+export const homeProjects = projects.slice(0, 2); // OncoLink and Morning Briefing Agent for homepage
