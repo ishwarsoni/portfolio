@@ -133,19 +133,23 @@ const PROJECTS = [
   },
   {
     seal: "二",
-    slug: "datacleanr",
-    title: "DataCleanr",
-    trial: "Project 02 · Data Engineering",
-    hp: "84%",
+    slug: "morning-briefing-agent",
+    title: "Morning Briefing Agent",
+    trial: "Project 02 · Applied AI / Multi-Agent",
+    hp: "88%",
     oneLine:
-      "A machine learning data-cleaning framework that prepares raw datasets for modelling.",
+      "My own 7am briefing, used every day — a multi-agent system that picks only the most important AI news and jobs stories.",
     bullets: [
-      "Automates repetitive cleaning steps to reduce preparation time in data projects.",
-      "Tested and validated across 50+ datasets.",
-      "Designed as a reusable framework for consistent, repeatable workflows.",
+      "Google News RSS (free) → Research, Guardrail (Trust Score), Personalizer and Summarizer agents → Telegram delivery at 7am via GitHub Actions.",
+      "Human-in-the-Loop: the agent suggests stories, the human approves the final briefing.",
+      "38 unit tests, Eval Gemini 2.63/3 vs template 2.16/3, costs ₹0 (RSS free + Gemini free tier).",
     ],
-    tags: ["Python", "Pandas", "NumPy", "Scikit-learn"],
-    link: { label: "View Project →", href: "/work/datacleanr", external: false },
+    tags: ["Python", "Multi-Agent", "Gemini", "Telegram", "GitHub Actions"],
+    link: {
+      label: "View on GitHub →",
+      href: "https://github.com/ishwarsoni/morning-briefing-agent",
+      external: true,
+    },
   },
   {
     seal: "三",
