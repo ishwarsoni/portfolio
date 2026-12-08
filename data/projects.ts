@@ -144,7 +144,7 @@ export const projects: Project[] = [
     period: "2026",
     role: "Solo Developer",
     challenge: "I wanted a 5-minute Hinglish briefing every morning — only the most important news, not a 50-story newsletter. Existing apps send the same issue to everyone, none gives a Hinglish briefing, none tracks India jobs and internships. A personal 7am briefing needs per-person story selection, freshness checks, and a delivery channel that works without a paid server.",
-    strategy: "Google News RSS (free) → Research Agent (parallel fetch, dedup) → Guardrail Agent (Trust Score 0-100, only last 7 days) → Personalizer (interest order, Trust 90+ only, 3-10 stories) → Summarizer (Gemini 2-line Hinglish summary, template fallback) → Human approval → Telegram delivery at 7am via GitHub Actions. Streamlit dashboard for live briefing, config in YAML, 38 unit tests.",
+    strategy: "Google News RSS (free) → Research Agent (parallel fetch, dedup) → Guardrail Agent (Trust Score 0-100, only last 7 days) → Personalizer (interest order, Trust 90+ only, 3-10 stories) → Summarizer (Gemini 2-line Hinglish summary, template fallback) → Telegram delivery at 7am via GitHub Actions. Streamlit dashboard for live briefing, config in YAML, 38 unit tests.",
     process: [
       {
         step: 1,
@@ -160,9 +160,9 @@ export const projects: Project[] = [
       },
       {
         step: 3,
-        title: "Personalizer + Human Approval",
-        detail: "Stories rank by Trust and only Trust 90+ are picked (3-10, never a fixed 5). The user approves stories before the briefing is final — the agent suggests, the human decides.",
-        visual: "human-in-the-loop"
+        title: "Personalizer",
+        detail: "Stories rank by Trust and only Trust 90+ are picked (3-10, never a fixed 5). The briefing builds automatically — guardrails decide what passes, no approval needed.",
+        visual: "trust-ranking"
       },
       {
         step: 4,

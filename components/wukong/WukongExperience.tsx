@@ -141,7 +141,7 @@ const PROJECTS = [
       "My own 7am briefing, used every day — a multi-agent system that picks only the most important AI news and jobs stories.",
     bullets: [
       "Google News RSS (free) → Research, Guardrail (Trust Score), Personalizer and Summarizer agents → Telegram delivery at 7am via GitHub Actions.",
-      "Human-in-the-Loop: the agent suggests stories, the human approves the final briefing.",
+      "Fully automated: the agents fetch, summarize, check and rank; guardrails decide what passes.",
       "38 unit tests, Eval Gemini 2.63/3 vs template 2.16/3, costs ₹0 (RSS free + Gemini free tier).",
     ],
     tags: ["Python", "Multi-Agent", "Gemini", "Telegram", "GitHub Actions"],
